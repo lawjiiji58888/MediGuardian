@@ -1,0 +1,287 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LAW MEDI GUARDIAN</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#eef4f8;color:#172033}
+header{background:#075985;color:white;padding:22px}
+header h1{margin:0}
+header p{margin-bottom:0}
+main{max-width:1100px;margin:auto;padding:14px}
+.card{background:white;border-radius:13px;padding:18px;margin:12px 0;box-shadow:0 3px 12px #0001}
+h2{color:#075985;font-size:20px}
+input,select,textarea,button{width:100%;padding:12px;margin:6px 0;border:1px solid #cbd5e1;border-radius:8px;font-size:15px}
+button{background:#0284c7;color:white;border:0;font-weight:bold;cursor:pointer}
+.red{background:#dc2626}
+.green{background:#15803d}
+.gray{background:#475569}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.item{padding:12px;border:1px solid #ddd;border-radius:9px;margin:9px 0}
+.hidden{display:none}
+.small{color:#64748b;font-size:13px}
+.badge{background:#e0f2fe;padding:5px;border-radius:8px}
+#alarm{background:#fee2e2;border:2px solid red;color:#991b1b}
+footer{text-align:center;padding:20px}
+</style>
+</head>
+<body>
+<header>
+<h1>🏥 LAW MEDI GUARDIAN</h1>
+<p>Smart Patient Care & Medicine Reminder</p>
+</header>
+<main>
+
+<div id="login" class="card">
+<h2>Login / Register</h2>
+<input id="email" type="email" placeholder="Email">
+<input id="password" type="password" placeholder="Password (6 characters minimum)">
+<button onclick="register()">Create Account</button>
+<button class="gray" onclick="loginUser()">Login</button>
+<p id="msg"></p>
+</div>
+
+<div id="app" class="hidden">
+
+<div class="card grid">
+<div><h2>Welcome</h2><p id="who"></p></div>
+<div><button onclick="notifications()">Enable Notifications 🔔</button>
+<button class="red" onclick="logout()">Logout</button></div>
+</div>
+
+<div class="card">
+<h2>Dashboard</h2>
+<div class="grid">
+<div class="item">Patients <h2 id="pc">0</h2></div>
+<div class="item">Medicines <h2 id="mc">0</h2></div>
+<div class="item">Diseases <h2 id="dc">0</h2></div>
+<div class="item">Appointments <h2 id="ac">0</h2></div>
+</div>
+</div>
+
+<div id="alarm" class="card hidden">
+<h2>🔔 MEDICINE TIME!</h2>
+<h3 id="alarmName"></h3>
+<p id="alarmDose"></p>
+<button class="green" onclick="taken()">I HAVE TAKEN MEDICINE</button>
+<button class="gray" onclick="snooze()">REMIND AFTER 5 MINUTES</button>
+</div>
+
+<div class="card tabs">
+<button onclick="tab('patients')">👤 Patients</button>
+<button onclick="tab('medicines')">💊 Medicines</button>
+<button onclick="tab('diseases')">🩺 Diseases</button>
+<button onclick="tab('appointments')">📅 Doctor</button>
+<button onclick="tab('history')">📋 History</button>
+<button onclick="tab('settings')">⚙️ Settings</button>
+</div>
+
+<section id="patients" class="card section">
+<h2>Add Patient / मरीज जोड़ें</h2>
+<input id="pn" placeholder="Patient Name">
+<input id="pa" type="number" placeholder="Age">
+<select id="pg"><option value="">Gender</option><option>Male</option><option>Female</option><option>Other</option></select>
+<input id="pm" placeholder="Mobile Number">
+<textarea id="pnote" placeholder="Details"></textarea>
+<button onclick="addPatient()">Save Patient</button>
+<h2>Patient List</h2><div id="plist"></div>
+</section>
+
+<section id="medicines" class="card section hidden">
+<h2>Medicine Reminder</h2>
+<select id="mp"></select>
+<input id="mn" placeholder="Medicine Name">
+<input id="md" placeholder="Dose (e.g. 1 Tablet)">
+<input id="mt" type="time">
+<select id="mf"><option>Daily</option><option>As prescribed</option></select>
+<input id="mi" placeholder="Instructions">
+<button onclick="addMedicine()">Save Medicine</button>
+<h2>Medicine List</h2><div id="mlist"></div>
+</section>
+
+<section id="diseases" class="card section hidden">
+<h2>Disease Record</h2>
+<select id="dp"></select>
+<input id="dn" placeholder="Disease Name">
+<input id="dd" type="date">
+<textarea id="dt" placeholder="Doctor Advice / Details"></textarea>
+<button onclick="addDisease()">Save Disease</button>
+<div id="dlist"></div>
+</section>
+
+<section id="appointments" class="card section hidden">
+<h2>Doctor Appointment</h2>
+<select id="ap"></select>
+<input id="an" placeholder="Doctor Name">
+<input id="ad" type="date">
+<input id="at" type="time">
+<input id="ah" placeholder="Hospital / Clinic">
+<textarea id="ax" placeholder="Notes"></textarea>
+<button onclick="addAppointment()">Save Appointment</button>
+<div id="alist"></div>
+</section>
+
+<section id="history" class="card section hidden">
+<h2>Medicine History</h2><div id="hlist"></div>
+</section>
+
+<section id="settings" class="card section hidden">
+<h2>Reminder Settings</h2>
+<p>Sound alarm + notification + repeat alert.</p>
+<p>Reminder snooze: 5 minutes.</p>
+<button onclick="notifications()">Enable Notifications</button>
+<p class="small">Keep this website open for reminders. Browser notifications require permission.</p>
+</section>
+
+</div>
+</main>
+<footer>LAW MEDI GUARDIAN © 2026</footer>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import {getDatabase,ref,push,set,remove,onValue} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
+
+/* REPLACE WITH YOUR FIREBASE CONFIG */
+const firebaseConfig={
+apiKey:"YOUR_API_KEY",
+authDomain:"YOUR_PROJECT.firebaseapp.com",
+databaseURL:"https://YOUR_PROJECT-default-rtdb.firebaseio.com",
+projectId:"YOUR_PROJECT",
+storageBucket:"YOUR_PROJECT.firebasestorage.app",
+messagingSenderId:"YOUR_SENDER_ID",
+appId:"YOUR_APP_ID"
+};
+
+const appFirebase=initializeApp(firebaseConfig);
+const auth=getAuth(appFirebase);
+const db=getDatabase(appFirebase);
+let user=null,patients={},medicines={},diseases={},appointments={},history={};
+let active=null,repeatAlarm=null,notified={},snoozeUntil={};
+const $=id=>document.getElementById(id);
+const base=()=> "users/"+user.uid+"/";
+const today=()=>new Date().toLocaleDateString("en-CA");
+const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+window.register=async()=>{
+try{await createUserWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);$("msg").textContent="Account created";}
+catch(e){$("msg").textContent=e.message;}
+};
+window.loginUser=async()=>{
+try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);}
+catch(e){$("msg").textContent=e.message;}
+};
+window.logout=()=>signOut(auth);
+onAuthStateChanged(auth,u=>{
+user=u;
+$("login").classList.toggle("hidden",!!u);
+$("app").classList.toggle("hidden",!u);
+if(u){$("who").textContent=u.email;start();}
+});
+function path(n){return ref(db,base()+n);}
+function start(){
+["patients","medicines","diseases","appointments","history"].forEach(n=>{
+onValue(path(n),s=>{window[n]=s.val()||{};render();});
+});
+}
+function patientName(id){return patients[id]?.name||"Unknown";}
+window.tab=n=>{
+document.querySelectorAll(".section").forEach(x=>x.classList.add("hidden"));
+$(n).classList.remove("hidden");
+};
+function selects(){
+["mp","dp","ap"].forEach(id=>{
+const el=$(id),old=el.value;
+el.innerHTML='<option value="">Select Patient</option>';
+Object.entries(patients).forEach(([k,p])=>el.innerHTML+=`<option value="${k}">${safe(p.name)}</option>`);
+el.value=old;
+});
+}
+function render(){
+if(!user)return;
+$("pc").textContent=Object.keys(patients).length;
+$("mc").textContent=Object.keys(medicines).length;
+$("dc").textContent=Object.keys(diseases).length;
+$("ac").textContent=Object.keys(appointments).length;
+selects();
+$("plist").innerHTML=Object.entries(patients).map(([k,p])=>`<div class="item"><b>${safe(p.name)}</b> | ${safe(p.age)} | ${safe(p.mobile)}<br>${safe(p.notes)}<button class="red" onclick="del('patients','${k}')">Delete</button></div>`).join("");
+$("mlist").innerHTML=Object.entries(medicines).map(([k,m])=>`<div class="item"><b>${safe(m.name)}</b> – ${safe(patientName(m.patient))}<br>${safe(m.dose)} | <span class="badge">${safe(m.time)}</span><br>${safe(m.instructions)}<button class="red" onclick="del('medicines','${k}')">Delete</button></div>`).join("");
+$("dlist").innerHTML=Object.entries(diseases).map(([k,d])=>`<div class="item"><b>${safe(d.name)}</b> – ${safe(patientName(d.patient))}<br>${safe(d.date)}<p>${safe(d.details)}</p><button class="red" onclick="del('diseases','${k}')">Delete</button></div>`).join("");
+$("alist").innerHTML=Object.entries(appointments).map(([k,a])=>`<div class="item"><b>${safe(a.doctor)}</b> – ${safe(patientName(a.patient))}<br>${safe(a.date)} ${safe(a.time)}<br>${safe(a.place)}<button class="red" onclick="del('appointments','${k}')">Delete</button></div>`).join("");
+$("hlist").innerHTML=Object.values(history).sort((a,b)=>b.timestamp-a.timestamp).map(h=>`<div class="item"><b>${safe(h.medicine)}</b> – ${safe(patientName(h.patient))}<br>${safe(h.date)} ${safe(h.time)} – ${safe(h.status)}</div>`).join("");
+}
+window.del=async(n,k)=>{if(confirm("Delete record?"))await remove(ref(db,base()+n+"/"+k));};
+window.addPatient=async()=>{
+if(!$("pn").value.trim())return alert("Enter patient name");
+await push(path("patients"),{name:$("pn").value,age:$("pa").value,gender:$("pg").value,mobile:$("pm").value,notes:$("pnote").value});
+["pn","pa","pm","pnote"].forEach(id=>$(id).value="");
+};
+window.addMedicine=async()=>{
+if(!$("mp").value||!$("mn").value.trim()||!$("mt").value)return alert("Fill patient, medicine and time");
+await push(path("medicines"),{patient:$("mp").value,name:$("mn").value,dose:$("md").value,time:$("mt").value,frequency:$("mf").value,instructions:$("mi").value});
+["mn","md","mt","mi"].forEach(id=>$(id).value="");
+};
+window.addDisease=async()=>{
+if(!$("dp").value||!$("dn").value.trim())return alert("Fill patient and disease");
+await push(path("diseases"),{patient:$("dp").value,name:$("dn").value,date:$("dd").value||today(),details:$("dt").value});
+$("dn").value="";$("dt").value="";
+};
+window.addAppointment=async()=>{
+if(!$("ap").value||!$("an").value||!$("ad").value||!$("at").value)return alert("Fill required fields");
+await push(path("appointments"),{patient:$("ap").value,doctor:$("an").value,date:$("ad").value,time:$("at").value,place:$("ah").value,notes:$("ax").value});
+["an","ad","at","ah","ax"].forEach(id=>$(id).value="");
+};
+window.notifications=async()=>{
+if(!("Notification"in window))return alert("Notifications unsupported");
+const p=await Notification.requestPermission();alert("Permission: "+p);
+};
+function beep(){
+try{const c=new AudioContext(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=850;g.gain.value=.15;o.start();setTimeout(()=>{o.stop();c.close();},800);}catch(e){}
+}
+function notify(title,body){
+if("Notification"in window&&Notification.permission==="granted")new Notification(title,{body});
+}
+function alarm(id,m){
+active={id,m};$("alarm").classList.remove("hidden");
+$("alarmName").textContent=m.name+" – "+patientName(m.patient);
+$("alarmDose").textContent=m.dose+" | "+m.time;
+clearInterval(repeatAlarm);beep();notify("LAW MEDI GUARDIAN",m.name);
+repeatAlarm=setInterval(()=>{if(active){beep();notify("Medicine Reminder",active.m.name);}},60000);
+}
+window.taken=async()=>{
+if(!active)return;
+const m=active.m;
+await push(path("history"),{patient:m.patient,medicine:m.name,dose:m.dose,date:today(),time:new Date().toTimeString().slice(0,5),status:"Taken",timestamp:Date.now()});
+clearInterval(repeatAlarm);active=null;$("alarm").classList.add("hidden");
+};
+window.snooze=()=>{
+if(!active)return;
+const {id,m}=active;clearInterval(repeatAlarm);active=null;$("alarm").classList.add("hidden");
+snoozeUntil[id]=Date.now()+300000;
+setTimeout(()=>{if(user){delete snoozeUntil[id];alarm(id,m);}},300000);
+};
+function check(){
+if(!user)return;
+const now=new Date(),date=today(),time=now.toTimeString().slice(0,5);
+Object.entries(medicines).forEach(([id,m])=>{
+const key=id+"_"+date+"_"+time;
+if(m.time===time&&!notified[key]&&!snoozeUntil[id]){
+notified[key]=true;alarm(id,m);
+}
+});
+Object.entries(appointments).forEach(([id,a])=>{
+const key="a_"+id+"_"+date+"_"+time;
+if(a.date===date&&a.time===time&&!notified[key]){
+notified[key]=true;beep();notify("Doctor Appointment",a.doctor);
+}
+});
+}
+setInterval(check,10000);
+</script>
+</body>
+</html>
+```
