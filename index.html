@@ -124,7 +124,28 @@ form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 </head>
 
 <body>
-<div class="app">
+<div id="loginScreen">
+  <div class="login-box">
+    <div style="font-size:42px">✚</div>
+    <h1>Med<span style="color:#00dc98">Guardian</span></h1>
+    <p>Patient Secure Login</p>
+
+    <form id="loginForm">
+      <label>Email Address
+        <input type="email" id="loginEmail" required placeholder="Enter email">
+      </label>
+
+      <label>Password
+        <input type="password" id="loginPassword" required minlength="8" placeholder="Minimum 8 characters">
+      </label>
+
+      <button class="btn" id="loginButton" type="submit">Create Account</button>
+    </form>
+
+    <p id="loginMessage" style="color:#ff7777;margin-top:15px"></p>
+    <small style="color:#888">Your personal healthcare dashboard</small>
+  </div>
+</div><div class="app">
 
 <aside class="sidebar">
  <div class="logo">✚ Med<span>Guardian</span></div>
