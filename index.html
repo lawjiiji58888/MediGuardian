@@ -1,10 +1,9 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LAW MEDI GUARDIAN</title>
+<title>MEDI GUARDIAN</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial;background:#eef4f8;color:#172033}
@@ -31,7 +30,7 @@ footer{text-align:center;padding:20px}
 </head>
 <body>
 <header>
-<h1>🏥 LAW MEDI GUARDIAN</h1>
+<h1>🏥MEDI GUARDIAN</h1>
 <p>Smart Patient Care & Medicine Reminder</p>
 </header>
 <main>
@@ -139,7 +138,7 @@ footer{text-align:center;padding:20px}
 
 </div>
 </main>
-<footer>LAW MEDI GUARDIAN © 2026</footer>
+<footer>MediGuardian © 2026 | Founder: Law Gupta</footer>
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
@@ -249,7 +248,7 @@ function alarm(id,m){
 active={id,m};$("alarm").classList.remove("hidden");
 $("alarmName").textContent=m.name+" – "+patientName(m.patient);
 $("alarmDose").textContent=m.dose+" | "+m.time;
-clearInterval(repeatAlarm);beep();notify("LAW MEDI GUARDIAN",m.name);
+clearInterval(repeatAlarm);beep();notify("medi guardian",m.name);
 repeatAlarm=setInterval(()=>{if(active){beep();notify("Medicine Reminder",active.m.name);}},60000);
 }
 window.taken=async()=>{
