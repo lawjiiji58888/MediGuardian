@@ -4,6 +4,546 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MedGuardian | Patient Care</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#080d18;color:#edf2ff;font-family:Arial,sans-serif;min-height:100vh}
+:root{--panel:#111b2e;--border:#263650;--blue:#3978f6;--muted:#9eacc4}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0;border-radius:9px;padding:11px 16px;background:var(--blue);color:white;font-weight:bold}
+button:hover{opacity:.88}
+input,select,textarea{width:100%;padding:12px;background:#0b1425;color:white;border:1px solid var(--border);border-radius:9px;outline:none}
+input:focus,textarea:focus{border-color:var(--blue)}
+label{display:block;color:#b9c7df;font-size:13px;margin:12px 0 6px}
+h1,h2,h3{margin-bottom:12px}
+small,.muted{color:var(--muted)}
+a{color:#83adff}
+.hidden{display:none!important}
+.auth{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.auth-card{width:100%;max-width:420px;background:var(--panel);border:1px solid var(--border);padding:28px;border-radius:18px;box-shadow:0 20px 70px #0008}
+.logo{font-size:27px;font-weight:bold;color:#7daaff;margin-bottom:8px}
+.auth-card button{width:100%;margin-top:18px}
+.switch{margin-top:18px;text-align:center;color:var(--muted);font-size:14px}
+.switch span{color:#80aaff;cursor:pointer}
+#app{max-width:1200px;margin:auto;padding:20px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 0 22px;border-bottom:1px solid var(--border)}
+header .logo{margin:0}
+.header-right{display:flex;align-items:center;gap:12px}
+nav{display:flex;gap:8px;overflow-x:auto;padding:18px 0}
+nav button{white-space:nowrap;background:#17243a;color:#cbd8ee}
+nav button.active{background:var(--blue);color:white}
+.welcome{margin:10px 0 20px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:18px 0}
+.card,.panel{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:18px}
+.stat{font-size:28px;font-weight:bold;color:#8db4ff;margin-top:8px}
+.section{display:none}
+.section.active{display:block}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.form-grid button{align-self:end}
+.item{background:#0c1729;border:1px solid var(--border);padding:15px;border-radius:11px;margin-top:12px}
+.item-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.item p{color:var(--muted);font-size:14px;margin-top:7px}
+.danger{background:#bd354b}
+.success{background:#167d60}
+.notice{padding:12px;border-radius:9px;background:#172b48;color:#bcd4ff;margin:12px 0}
+.empty{color:var(--muted);padding:20px;text-align:center}
+#message{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#203553;color:white;padding:12px 18px;border-radius:10px;display:none;z-index:10;max-width:90%;text-align:center}
+@media(max-width:600px){#app{padding:14px}.auth-card{padding:22px}.header-right{width:100%;justify-content:space-between}}
+</style>
+</head>
+<body>
+
+<div id="auth" class="auth">
+  <div class="auth-card">
+    <div class="logo">✚ MedGuardian</div>
+    <p class="muted">Your personal healthcare companion</p>
+
+    <div id="loginBox">
+      <h2 style="margin-top:25px">Welcome Back</h2>
+      <p class="muted">Login to your patient account</p>
+      <label>Email Address</label>
+      <input id="loginEmail" type="email" placeholder="Enter email">
+      <label>Password</label>
+      <input id="loginPassword" type="password" placeholder="Enter password">
+      <button id="loginBtn" onclick="login()">Login</button>
+      <div class="switch">New patient? <span onclick="showRegister()">Create Account</span></div>
+    </div>
+
+    <div id="registerBox" class="hidden">
+      <h2 style="margin-top:25px">Create Account</h2>
+      <p class="muted">Register as a patient</p>
+      <label>Full Name</label>
+      <input id="regName" placeholder="Your full name">
+      <label>Email Address</label>
+      <input id="regEmail" type="email" placeholder="Your email">
+      <label>Password</label>
+      <input id="regPassword" type="password" minlength="6" placeholder="At least 6 characters">
+      <button id="registerBtn" onclick="register()">Register</button>
+      <div class="switch">Already registered? <span onclick="showLogin()">Login</span></div>
+    </div>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <header>
+    <div class="logo">✚ MedGuardian</div>
+    <div class="header-right">
+      <span id="patientName" class="muted">Patient</span>
+      <button class="danger" onclick="logout()">Logout</button>
+    </div>
+  </header>
+
+  <div class="welcome">
+    <h2>Patient Dashboard</h2>
+    <p class="muted">Manage your medicines and healthcare records.</p>
+  </div>
+
+  <div class="cards">
+    <div class="card"><div class="muted">Total Medicines</div><div class="stat" id="totalMeds">0</div></div>
+    <div class="card"><div class="muted">Low Stock</div><div class="stat" id="lowMeds">0</div></div>
+    <div class="card"><div class="muted">Expiring Soon</div><div class="stat" id="expMeds">0</div></div>
+    <div class="card"><div class="muted">Appointments</div><div class="stat" id="totalAppointments">0</div></div>
+  </div>
+
+  <nav>
+    <button class="active" onclick="openTab('dashboard',this)">Dashboard</button>
+    <button onclick="openTab('medicines',this)">Medicines</button>
+    <button onclick="openTab('appointments',this)">Appointments</button>
+    <button onclick="openTab('history',this)">Hospital History</button>
+    <button onclick="openTab('alerts',this)">Alerts</button>
+  </nav>
+
+  <section id="dashboard" class="section active">
+    <div class="panel">
+      <h2>Welcome to MedGuardian</h2>
+      <p class="muted">Your health records are stored securely in your Supabase patient account.</p>
+      <div class="notice">Remember to keep your medicine stock and expiry dates updated.</div>
+      <button onclick="enableNotifications()">Enable Notifications</button>
+      <button class="success" onclick="testNotification()">Test Notification</button>
+    </div>
+    <div class="panel" style="margin-top:15px">
+      <h3>Upcoming Medicine Reminders</h3>
+      <div id="dashboardReminders"></div>
+    </div>
+  </section>
+
+  <section id="medicines" class="section">
+    <div class="panel">
+      <h2>Medicine Management</h2>
+      <div class="form-grid">
+        <div><label>Medicine Name</label><input id="mName" placeholder="e.g. Paracetamol"></div>
+        <div><label>Dosage</label><input id="mDosage" placeholder="e.g. 500 mg"></div>
+        <div><label>Stock Quantity</label><input id="mStock" type="number" min="0" placeholder="Quantity"></div>
+        <div><label>Low Stock Alert At</label><input id="mThreshold" type="number" min="0" value="5"></div>
+        <div><label>Expiry Date</label><input id="mExpiry" type="date"></div>
+        <div><label>Reminder Time</label><input id="mTime" type="time"></div>
+        <div><label>Enable Reminder</label><select id="mReminder"><option value="true">Yes</option><option value="false">No</option></select></div>
+        <button onclick="addMedicine()">+ Add Medicine</button>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:15px">
+      <h3>Your Medicines</h3>
+      <input id="medicineSearch" placeholder="Search medicine..." oninput="renderMedicines()">
+      <div id="medicineList"></div>
+    </div>
+  </section>
+
+  <section id="appointments" class="section">
+    <div class="panel">
+      <h2>Doctor Appointments</h2>
+      <div class="form-grid">
+        <div><label>Doctor Name</label><input id="aDoctor" placeholder="Doctor name"></div>
+        <div><label>Hospital Name</label><input id="aHospital" placeholder="Hospital name"></div>
+        <div><label>Appointment Date & Time</label><input id="aDate" type="datetime-local"></div>
+        <div><label>Notes</label><input id="aNotes" placeholder="Reason for visit"></div>
+        <button onclick="addAppointment()">Add Appointment</button>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:15px">
+      <h3>Your Appointments</h3>
+      <div id="appointmentList"></div>
+    </div>
+  </section>
+
+  <section id="history" class="section">
+    <div class="panel">
+      <h2>Hospital Visit History</h2>
+      <div class="form-grid">
+        <div><label>Hospital Name</label><input id="hHospital" placeholder="Hospital name"></div>
+        <div><label>Doctor Name</label><input id="hDoctor" placeholder="Doctor name"></div>
+        <div><label>Visit Date</label><input id="hDate" type="date"></div>
+        <div><label>Notes</label><input id="hNotes" placeholder="Visit details"></div>
+        <button onclick="addVisit()">Save Visit</button>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:15px">
+      <h3>Previous Visits</h3>
+      <div id="historyList"></div>
+    </div>
+  </section>
+
+  <section id="alerts" class="section">
+    <div class="panel">
+      <h2>Health Alerts</h2>
+      <div id="alertList"></div>
+    </div>
+  </section>
+</div>
+
+<div id="message"></div>
+
+<script>
+const SUPABASE_URL = "https://zvexpszfqdksbjjcrtar.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Shb965AkV2nicAqXbz_2eg_BKzBLczO";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let currentUser = null;
+let medicines = [];
+let appointments = [];
+let visits = [];
+let reminderTimers = new Set();
+
+function msg(text) {
+  const box = document.getElementById("message");
+  box.textContent = text;
+  box.style.display = "block";
+  clearTimeout(window.msgTimer);
+  window.msgTimer = setTimeout(() => box.style.display = "none", 3500);
+}
+
+function showLogin() {
+  document.getElementById("loginBox").classList.remove("hidden");
+  document.getElementById("registerBox").classList.add("hidden");
+}
+function showRegister() {
+  document.getElementById("loginBox").classList.add("hidden");
+  document.getElementById("registerBox").classList.remove("hidden");
+}
+
+async function register() {
+  const name = document.getElementById("regName").value.trim();
+  const email = document.getElementById("regEmail").value.trim();
+  const password = document.getElementById("regPassword").value;
+
+  if (!name || !email || password.length < 6) {
+    return msg("Name, valid email and password (minimum 6 characters) are required.");
+  }
+
+  const btn = document.getElementById("registerBtn");
+  btn.disabled = true;
+  btn.textContent = "Creating account...";
+
+  const { data, error } = await db.auth.signUp({
+    email, password,
+    options: { data: { full_name: name } }
+  });
+
+  btn.disabled = false;
+  btn.textContent = "Register";
+
+  if (error) return msg(error.message);
+
+  if (data.session) {
+    msg("Account created successfully!");
+    await startApp(data.session.user);
+  } else {
+    msg("Registration successful. Check your email to confirm, then login.");
+    showLogin();
+  }
+}
+
+async function login() {
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
+
+  const btn = document.getElementById("loginBtn");
+  btn.disabled = true;
+  btn.textContent = "Logging in...";
+
+  const { data, error } = await db.auth.signInWithPassword({ email, password });
+
+  btn.disabled = false;
+  btn.textContent = "Login";
+
+  if (error) return msg(error.message);
+  await startApp(data.user);
+}
+
+async function logout() {
+  await db.auth.signOut();
+  currentUser = null;
+  document.getElementById("app").classList.add("hidden");
+  document.getElementById("auth").classList.remove("hidden");
+  showLogin();
+  msg("Logged out successfully.");
+}
+
+async function startApp(user) {
+  currentUser = user;
+  document.getElementById("auth").classList.add("hidden");
+  document.getElementById("app").classList.remove("hidden");
+  document.getElementById("patientName").textContent =
+    user.user_metadata?.full_name || user.email;
+  await loadAll();
+}
+
+async function loadAll() {
+  if (!currentUser) return;
+
+  const [m, a, h] = await Promise.all([
+    db.from("medicines").select("*").order("created_at", {ascending:false}),
+    db.from("appointments").select("*").order("appointment_at", {ascending:true}),
+    db.from("hospital_visits").select("*").order("visit_date", {ascending:false})
+  ]);
+
+  if (m.error || a.error || h.error) {
+    msg("Database error: " + (m.error || a.error || h.error).message);
+    return;
+  }
+
+  medicines = m.data || [];
+  appointments = a.data || [];
+  visits = h.data || [];
+
+  renderAll();
+}
+
+function openTab(id, btn) {
+  document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+  document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  btn.classList.add("active");
+}
+
+function renderAll() {
+  const low = medicines.filter(m => Number(m.stock || 0) <= Number(m.low_stock_threshold || 0));
+  const today = new Date();
+  const soon = new Date();
+  soon.setDate(today.getDate() + 30);
+
+  const exp = medicines.filter(m => m.expiry_date &&
+    new Date(m.expiry_date + "T23:59:59") >= today &&
+    new Date(m.expiry_date) <= soon);
+
+  document.getElementById("totalMeds").textContent = medicines.length;
+  document.getElementById("lowMeds").textContent = low.length;
+  document.getElementById("expMeds").textContent = exp.length;
+  document.getElementById("totalAppointments").textContent = appointments.length;
+
+  renderMedicines();
+  renderAppointments();
+  renderHistory();
+  renderAlerts();
+  renderReminders();
+}
+
+async function addMedicine() {
+  const name = document.getElementById("mName").value.trim();
+  const dosage = document.getElementById("mDosage").value.trim();
+  const stockText = document.getElementById("mStock").value;
+  const thresholdText = document.getElementById("mThreshold").value;
+
+  if (!name) return msg("Enter medicine name.");
+
+  const row = {
+    user_id: currentUser.id,
+    medicine_name: name,
+    dosage,
+    stock: stockText === "" ? 0 : Number(stockText),
+    low_stock_threshold: thresholdText === "" ? 5 : Number(thresholdText),
+    expiry_date: document.getElementById("mExpiry").value || null,
+    reminder_time: document.getElementById("mTime").value || null,
+    reminder_enabled: document.getElementById("mReminder").value === "true"
+  };
+
+  const { error } = await db.from("medicines").insert(row);
+  if (error) return msg(error.message);
+
+  ["mName","mDosage","mStock","mExpiry","mTime"].forEach(id => document.getElementById(id).value = "");
+  msg("Medicine added!");
+  await loadAll();
+}
+
+function renderMedicines() {
+  const q = (document.getElementById("medicineSearch")?.value || "").toLowerCase();
+  const list = medicines.filter(m => (m.medicine_name || "").toLowerCase().includes(q));
+  document.getElementById("medicineList").innerHTML = list.length ? list.map(m => `
+    <div class="item">
+      <div class="item-top">
+        <div><strong>${esc(m.medicine_name)}</strong>
+        <p>Dosage: ${esc(m.dosage || "Not specified")}</p>
+        <p>Stock: ${Number(m.stock || 0)} | Expiry: ${esc(m.expiry_date || "Not specified")}</p>
+        <p>Reminder: ${m.reminder_enabled ? esc(m.reminder_time || "Time not set") : "Off"}</p></div>
+        <button class="danger" onclick="deleteRecord('medicines','${m.id}')">Delete</button>
+      </div>
+    </div>`).join("") : '<div class="empty">No medicines found.</div>';
+}
+
+async function addAppointment() {
+  const doctor = document.getElementById("aDoctor").value.trim();
+  const hospital = document.getElementById("aHospital").value.trim();
+  const date = document.getElementById("aDate").value;
+
+  if (!doctor || !date) return msg("Doctor name and appointment date are required.");
+
+  const { error } = await db.from("appointments").insert({
+    user_id: currentUser.id,
+    doctor_name: doctor,
+    hospital_name: hospital || "Not specified",
+    appointment_at: new Date(date).toISOString(),
+    notes: document.getElementById("aNotes").value.trim()
+  });
+
+  if (error) return msg(error.message);
+  ["aDoctor","aHospital","aDate","aNotes"].forEach(id => document.getElementById(id).value = "");
+  msg("Appointment saved!");
+  await loadAll();
+}
+
+function renderAppointments() {
+  document.getElementById("appointmentList").innerHTML = appointments.length
+    ? appointments.map(a => `
+      <div class="item"><div class="item-top"><div>
+      <strong>${esc(a.doctor_name)}</strong>
+      <p>${esc(a.hospital_name || "")}</p>
+      <p>${new Date(a.appointment_at).toLocaleString()}</p>
+      <p>${esc(a.notes || "")}</p></div>
+      <button class="danger" onclick="deleteRecord('appointments','${a.id}')">Delete</button>
+      </div></div>`).join("")
+    : '<div class="empty">No appointments added.</div>';
+}
+
+async function addVisit() {
+  const hospital = document.getElementById("hHospital").value.trim();
+  const date = document.getElementById("hDate").value;
+  if (!hospital || !date) return msg("Hospital name and visit date are required.");
+
+  const { error } = await db.from("hospital_visits").insert({
+    user_id: currentUser.id,
+    hospital_name: hospital,
+    doctor_name: document.getElementById("hDoctor").value.trim(),
+    visit_date: date,
+    notes: document.getElementById("hNotes").value.trim()
+  });
+
+  if (error) return msg(error.message);
+  ["hHospital","hDoctor","hDate","hNotes"].forEach(id => document.getElementById(id).value = "");
+  msg("Hospital visit saved!");
+  await loadAll();
+}
+
+function renderHistory() {
+  document.getElementById("historyList").innerHTML = visits.length
+    ? visits.map(v => `
+      <div class="item"><div class="item-top"><div>
+      <strong>${esc(v.hospital_name)}</strong>
+      <p>Doctor: ${esc(v.doctor_name || "Not specified")}</p>
+      <p>Date: ${esc(v.visit_date || "")}</p>
+      <p>${esc(v.notes || "")}</p></div>
+      <button class="danger" onclick="deleteRecord('hospital_visits','${v.id}')">Delete</button>
+      </div></div>`).join("")
+    : '<div class="empty">No hospital visits added.</div>';
+}
+
+async function deleteRecord(table, id) {
+  if (!confirm("Are you sure you want to delete this record?")) return;
+  const { error } = await db.from(table).delete().eq("id", id);
+  if (error) return msg(error.message);
+  msg("Record deleted.");
+  await loadAll();
+}
+
+function renderAlerts() {
+  const alerts = [];
+  const now = new Date();
+  const soon = new Date();
+  soon.setDate(now.getDate() + 30);
+
+  medicines.forEach(m => {
+    if (Number(m.stock || 0) <= Number(m.low_stock_threshold || 0)) {
+      alerts.push("Low stock: " + m.medicine_name + " (" + m.stock + " left)");
+    }
+    if (m.expiry_date) {
+      const d = new Date(m.expiry_date + "T23:59:59");
+      if (d < now) alerts.push("Expired: " + m.medicine_name);
+      else if (d <= soon) alerts.push("Expiring soon: " + m.medicine_name + " (" + m.expiry_date + ")");
+    }
+  });
+
+  document.getElementById("alertList").innerHTML = alerts.length
+    ? alerts.map(a => `<div class="notice">${esc(a)}</div>`).join("")
+    : '<div class="empty">No current alerts.</div>';
+}
+
+function renderReminders() {
+  const active = medicines.filter(m => m.reminder_enabled && m.reminder_time);
+  document.getElementById("dashboardReminders").innerHTML = active.length
+    ? active.map(m => `<div class="item"><strong>${esc(m.medicine_name)}</strong><p>Reminder: ${esc(m.reminder_time)}</p></div>`).join("")
+    : '<div class="empty">No medicine reminders set.</div>';
+}
+
+function enableNotifications() {
+  if (!("Notification" in window)) return msg("Notifications are not supported in this browser.");
+  Notification.requestPermission().then(p => msg("Notification permission: " + p));
+}
+
+function testNotification() {
+  if (!("Notification" in window)) return msg("Notifications not supported.");
+  if (Notification.permission === "granted") {
+    new Notification("MedGuardian", { body: "Notifications are working!" });
+  } else {
+    enableNotifications();
+  }
+}
+
+function checkReminders() {
+  if (!currentUser || Notification.permission !== "granted") return;
+  const now = new Date();
+  const time = now.toTimeString().slice(0,5);
+  const day = now.toISOString().slice(0,10);
+
+  medicines.forEach(m => {
+    if (m.reminder_enabled && m.reminder_time === time) {
+      const key = m.id + "_" + day;
+      if (!reminderTimers.has(key)) {
+        reminderTimers.add(key);
+        new Notification("Medicine Reminder", {
+          body: "Time to take " + m.medicine_name + (m.dosage ? " - " + m.dosage : "")
+        });
+      }
+    }
+  });
+}
+
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+db.auth.getSession().then(({data, error}) => {
+  if (error) msg(error.message);
+  if (data.session) startApp(data.session.user);
+});
+
+db.auth.onAuthStateChange((event, session) => {
+  if (event === "SIGNED_OUT") {
+    currentUser = null;
+    document.getElementById("app").classList.add("hidden");
+    document.getElementById("auth").classList.remove("hidden");
+  }
+});
+
+setInterval(checkReminders, 15000);
+</script>
+</body>
+</html><!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MedGuardian | Patient Care</title>
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
