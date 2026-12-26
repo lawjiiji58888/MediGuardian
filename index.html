@@ -4,21 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MediGuardian</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#172033}
-header{
-  background:#075985;
-  color:white;
-  padding:28px 15px;
-  text-align:center;
-}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#172033;min-height:100vh;display:flex;flex-direction:column}
+header{background:#075985;color:white;padding:28px 15px;text-align:center}
 header h1{margin:0;font-size:34px}
-header p{margin:9px 0 0;font-size:15px}
-.container{max-width:1100px;margin:auto;padding:15px}
+header p{margin:8px 0 0}
+.container{max-width:1100px;width:100%;margin:auto;padding:15px;flex:1}
 .card{background:white;padding:18px;border-radius:13px;margin:14px 0;box-shadow:0 2px 9px #00000012}
 h2{color:#075985;margin-top:0}
 input,select,textarea,button{width:100%;padding:12px;margin:6px 0;border:1px solid #cbd5e1;border-radius:7px;font-size:15px}
@@ -32,8 +26,14 @@ button:hover{background:#0369a1}
 .item button{width:auto;padding:8px 12px}
 .hidden{display:none}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
-small{color:#64748b}
-footer{text-align:center;padding:20px;color:#64748b}
+footer{
+  text-align:center;
+  padding:22px 12px;
+  background:#075985;
+  color:white;
+  font-size:16px;
+  margin-top:auto;
+}
 </style>
 </head>
 
@@ -41,7 +41,6 @@ footer{text-align:center;padding:20px;color:#64748b}
 
 <header>
   <h1>🏥 MediGuardian</h1>
-  <p>2026 | Founder: Law Gupta</p>
   <p>Your Personal Medicine Reminder</p>
 </header>
 
@@ -152,11 +151,14 @@ footer{text-align:center;padding:20px;color:#64748b}
 </div>
 </div>
 
+<!-- FOOTER: PAGE KE SABSE NICHE -->
 <footer>
-  MediGuardian © 2026
+  <b>2026 | Founder: Law Gupta</b>
+  <p>MediGuardian © 2026. All Rights Reserved.</p>
 </footer>
 
 <script>
+// SUPABASE CONFIGURATION
 const SUPABASE_URL = "YOUR_PROJECT_URL";
 const SUPABASE_KEY = "YOUR_PUBLISHABLE_KEY";
 
@@ -175,20 +177,27 @@ function message(text){
   document.getElementById("authMessage").innerText=text;
 }
 
+// REGISTER
 async function register(){
   const email=document.getElementById("email").value.trim();
   const password=document.getElementById("password").value;
   if(!email || !password){message("Enter email and password.");return;}
+
   const {error}=await db.auth.signUp({email,password});
+
   if(error) message(error.message);
   else message("Registration successful. Check your email if confirmation is required.");
 }
 
+// LOGIN
 async function login(){
   const email=document.getElementById("email").value.trim();
   const password=document.getElementById("password").value;
+
   if(!email || !password){message("Enter email and password.");return;}
+
   const {data,error}=await db.auth.signInWithPassword({email,password});
+
   if(error) message(error.message);
   else{
     currentUser=data.user;
@@ -196,6 +205,7 @@ async function login(){
   }
 }
 
+// LOGOUT
 async function logout(){
   stopReminders();
   await db.auth.signOut();
@@ -204,6 +214,7 @@ async function logout(){
   document.getElementById("authBox").classList.remove("hidden");
 }
 
+// OPEN APP
 async function openApp(){
   document.getElementById("authBox").classList.add("hidden");
   document.getElementById("app").classList.remove("hidden");
@@ -212,6 +223,7 @@ async function openApp(){
   startReminders();
 }
 
+// LOAD TABLE
 async function loadTable(table){
   const {data,error}=await db.from(table).select("*").order("created_at",{ascending:false});
   if(error){console.error(table,error.message);return [];}
@@ -226,6 +238,7 @@ async function loadAll(){
     loadTable("appointments"),
     loadTable("history")
   ]);
+
   updateDashboard();
   updatePatientDropdowns();
   renderPatients();
@@ -235,31 +248,38 @@ async function loadAll(){
   renderHistory();
 }
 
+// DASHBOARD
 function updateDashboard(){
   document.getElementById("patientCount").innerText=patients.length;
   document.getElementById("medicineCount").innerText=medicines.length;
   document.getElementById("appointmentCount").innerText=appointments.length;
 }
 
+// PATIENT DROPDOWNS
 function updatePatientDropdowns(){
   ["medicinePatient","diseasePatient","appointmentPatient"].forEach(id=>{
     const select=document.getElementById(id);
     select.innerHTML='<option value="">Select patient</option>';
+
     patients.forEach(p=>{
       select.innerHTML+=`<option value="${p.id}">${escapeHTML(p.name)}</option>`;
     });
   });
 }
 
+// ADD PATIENT
 async function addPatient(){
   const name=document.getElementById("patientName").value.trim();
   const age=document.getElementById("patientAge").value;
   const gender=document.getElementById("patientGender").value;
   const phone=document.getElementById("patientPhone").value.trim();
+
   if(!name){alert("Enter patient name.");return;}
+
   const {error}=await db.from("patients").insert({
     user_id:currentUser.id,name,age:age?Number(age):null,gender,phone
   });
+
   if(error) alert(error.message);
   else{
     document.getElementById("patientName").value="";
@@ -273,6 +293,7 @@ async function addPatient(){
 function renderPatients(){
   const box=document.getElementById("patientList");
   box.innerHTML="";
+
   patients.forEach(p=>{
     box.innerHTML+=`<div class="item">
       <b>${escapeHTML(p.name)}</b><br>
@@ -283,16 +304,20 @@ function renderPatients(){
   });
 }
 
+// ADD MEDICINE
 async function addMedicine(){
   const patient_id=document.getElementById("medicinePatient").value;
   const name=document.getElementById("medicineName").value.trim();
   const dosage=document.getElementById("medicineDosage").value.trim();
   const time=document.getElementById("medicineTime").value;
   const frequency=document.getElementById("medicineFrequency").value;
+
   if(!patient_id||!name||!time){alert("Select patient, medicine and time.");return;}
+
   const {error}=await db.from("medicines").insert({
     user_id:currentUser.id,patient_id,name,dosage,time,frequency
   });
+
   if(error) alert(error.message);
   else{
     document.getElementById("medicineName").value="";
@@ -305,6 +330,7 @@ async function addMedicine(){
 function renderMedicines(){
   const box=document.getElementById("medicineList");
   box.innerHTML="";
+
   medicines.forEach(m=>{
     const patient=patients.find(p=>p.id===m.patient_id);
     box.innerHTML+=`<div class="item">
@@ -319,9 +345,11 @@ function renderMedicines(){
   });
 }
 
+// MEDICINE HISTORY
 async function markTaken(id){
   const medicine=medicines.find(m=>m.id===id);
   if(!medicine)return;
+
   const {error}=await db.from("history").insert({
     user_id:currentUser.id,
     patient_id:medicine.patient_id,
@@ -329,18 +357,23 @@ async function markTaken(id){
     status:"Taken",
     taken_at:new Date().toISOString()
   });
+
   if(error) alert(error.message);
   else{alert("Medicine marked as taken.");await loadAll();}
 }
 
+// ADD DISEASE
 async function addDisease(){
   const patient_id=document.getElementById("diseasePatient").value;
   const name=document.getElementById("diseaseName").value.trim();
   const details=document.getElementById("diseaseDetails").value.trim();
+
   if(!patient_id||!name){alert("Select patient and enter disease name.");return;}
+
   const {error}=await db.from("diseases").insert({
     user_id:currentUser.id,patient_id,name,details
   });
+
   if(error) alert(error.message);
   else{
     document.getElementById("diseaseName").value="";
@@ -352,6 +385,7 @@ async function addDisease(){
 function renderDiseases(){
   const box=document.getElementById("diseaseList");
   box.innerHTML="";
+
   diseases.forEach(d=>{
     const patient=patients.find(p=>p.id===d.patient_id);
     box.innerHTML+=`<div class="item">
@@ -363,16 +397,23 @@ function renderDiseases(){
   });
 }
 
+// ADD APPOINTMENT
 async function addAppointment(){
   const patient_id=document.getElementById("appointmentPatient").value;
   const doctor_name=document.getElementById("doctorName").value.trim();
   const appointment_date=document.getElementById("appointmentDate").value;
   const notes=document.getElementById("appointmentNotes").value.trim();
-  if(!patient_id||!doctor_name||!appointment_date){alert("Select patient, doctor and date.");return;}
+
+  if(!patient_id||!doctor_name||!appointment_date){
+    alert("Select patient, doctor and date.");
+    return;
+  }
+
   const {error}=await db.from("appointments").insert({
     user_id:currentUser.id,patient_id,doctor_name,
     appointment_date:new Date(appointment_date).toISOString(),notes
   });
+
   if(error) alert(error.message);
   else{
     document.getElementById("doctorName").value="";
@@ -385,6 +426,7 @@ async function addAppointment(){
 function renderAppointments(){
   const box=document.getElementById("appointmentList");
   box.innerHTML="";
+
   appointments.forEach(a=>{
     const patient=patients.find(p=>p.id===a.patient_id);
     box.innerHTML+=`<div class="item">
@@ -397,9 +439,11 @@ function renderAppointments(){
   });
 }
 
+// RENDER HISTORY
 function renderHistory(){
   const box=document.getElementById("historyList");
   box.innerHTML="";
+
   historyRecords.forEach(h=>{
     const patient=patients.find(p=>p.id===h.patient_id);
     box.innerHTML+=`<div class="item">
@@ -411,36 +455,47 @@ function renderHistory(){
   });
 }
 
+// DELETE RECORD
 async function removeRecord(table,id){
   if(!confirm("Are you sure you want to delete this record?"))return;
+
   const {error}=await db.from(table).delete().eq("id",id);
   if(error) alert(error.message);
   else await loadAll();
 }
 
+// REMINDERS
 function startReminders(){
   stopReminders();
+
   if("Notification" in window && Notification.permission==="default"){
     Notification.requestPermission();
   }
+
   checkReminders();
   reminderTimer=setInterval(checkReminders,30000);
 }
 
 function stopReminders(){
-  if(reminderTimer){clearInterval(reminderTimer);reminderTimer=null;}
+  if(reminderTimer){
+    clearInterval(reminderTimer);
+    reminderTimer=null;
+  }
 }
 
 function checkReminders(){
   const now=new Date();
   const currentTime=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+
   medicines.forEach(m=>{
     if(m.time===currentTime){
       const key=m.id+"_"+now.toDateString()+"_"+currentTime;
+
       if(!notified[key]){
         notified[key]=true;
         const patient=patients.find(p=>p.id===m.patient_id);
         const text=`Reminder: ${m.name} for ${patient?.name||"patient"}`;
+
         if("Notification" in window && Notification.permission==="granted"){
           new Notification("MediGuardian – Medicine Reminder",{body:text});
         }else{
@@ -451,19 +506,23 @@ function checkReminders(){
   });
 }
 
+// NAVIGATION
 function showSection(section){
   document.querySelectorAll("section").forEach(s=>s.classList.add("hidden"));
   document.getElementById(section).classList.remove("hidden");
 }
 
+// ESCAPE HTML
 function escapeHTML(value){
   return String(value??"").replace(/[&<>"']/g,char=>({
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
   }[char]));
 }
 
+// CHECK SESSION
 async function initialize(){
   const {data}=await db.auth.getSession();
+
   if(data.session){
     currentUser=data.session.user;
     await openApp();
