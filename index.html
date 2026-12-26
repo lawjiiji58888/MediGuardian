@@ -3,36 +3,80 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MediGuardian</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<title>MedGuardian - Patient Care</title>
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#172033;min-height:100vh;display:flex;flex-direction:column}
-header{background:#075985;color:white;padding:28px 15px;text-align:center}
-header h1{margin:0;font-size:34px}
-header p{margin:8px 0 0}
-.container{max-width:1100px;width:100%;margin:auto;padding:15px;flex:1}
-.card{background:white;padding:18px;border-radius:13px;margin:14px 0;box-shadow:0 2px 9px #00000012}
-h2{color:#075985;margin-top:0}
-input,select,textarea,button{width:100%;padding:12px;margin:6px 0;border:1px solid #cbd5e1;border-radius:7px;font-size:15px}
-button{background:#0284c7;color:white;border:0;font-weight:bold;cursor:pointer}
-button:hover{background:#0369a1}
-.danger{background:#dc2626}
-.success{background:#15803d}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
-.tabs button{font-size:13px}
-.item{border:1px solid #e2e8f0;padding:12px;border-radius:8px;margin:9px 0}
-.item button{width:auto;padding:8px 12px}
-.hidden{display:none}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f1f7f7;
+ color:#183638;
+}
+header{
+ background:#087e78;
+ color:white;
+ padding:22px;
+ text-align:center;
+}
+header h1{margin:0;font-size:28px}
+header p{margin:7px 0 0}
+.container{
+ max-width:1100px;
+ margin:25px auto;
+ padding:15px;
+}
+h2{color:#087e78}
+.cards{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+ gap:15px;
+}
+.card{
+ background:white;
+ padding:20px;
+ border-radius:12px;
+ box-shadow:0 3px 12px #0001;
+}
+.card h3{margin-top:0}
+input,textarea{
+ width:100%;
+ padding:12px;
+ margin:7px 0 13px;
+ border:1px solid #ccdada;
+ border-radius:7px;
+}
+button{
+ background:#087e78;
+ color:white;
+ padding:11px 16px;
+ border:0;
+ border-radius:7px;
+ cursor:pointer;
+}
+button:hover{background:#065e59}
+section{
+ background:white;
+ padding:20px;
+ margin:18px 0;
+ border-radius:12px;
+ box-shadow:0 3px 12px #0001;
+}
+.item{
+ padding:12px;
+ margin:9px 0;
+ background:#edf7f5;
+ border-radius:8px;
+ display:flex;
+ justify-content:space-between;
+ gap:10px;
+ flex-wrap:wrap;
+}
+.alert{color:#c0392b;font-weight:bold}
 footer{
-  text-align:center;
-  padding:22px 12px;
-  background:#075985;
-  color:white;
-  font-size:16px;
-  margin-top:auto;
+ text-align:center;
+ padding:20px;
+ color:#667;
 }
 </style>
 </head>
@@ -40,503 +84,238 @@ footer{
 <body>
 
 <header>
-  <h1>🏥 MediGuardian</h1>
-  <p>Your Personal Medicine Reminder</p>
+<h1>🏥 MedGuardian</h1>
+<p>Your Personal Medicine & Patient Care System</p>
 </header>
 
 <div class="container">
 
-<div class="card" id="authBox">
-  <h2>Login / Register</h2>
-  <input id="email" type="email" placeholder="Enter email">
-  <input id="password" type="password" placeholder="Enter password">
-  <div class="grid">
-    <button onclick="login()">Login</button>
-    <button onclick="register()">Register</button>
-  </div>
-  <p id="authMessage"></p>
+<h2>Welcome to Patient Dashboard 👋</h2>
+
+<div class="cards">
+<div class="card">
+<h3>💊 Medicines</h3>
+<h2 id="mc">0</h2>
 </div>
-
-<div id="app" class="hidden">
-
-  <div class="card">
-    <div class="grid">
-      <div>
-        <h2>Dashboard</h2>
-        <p id="welcome">Welcome!</p>
-      </div>
-      <div>
-        <button class="danger" onclick="logout()">Logout</button>
-      </div>
-    </div>
-    <div class="grid">
-      <div class="item">Patients: <b id="patientCount">0</b></div>
-      <div class="item">Medicines: <b id="medicineCount">0</b></div>
-      <div class="item">Appointments: <b id="appointmentCount">0</b></div>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="tabs">
-      <button onclick="showSection('patients')">Patients</button>
-      <button onclick="showSection('medicines')">Medicines</button>
-      <button onclick="showSection('diseases')">Diseases</button>
-      <button onclick="showSection('appointments')">Appointments</button>
-      <button onclick="showSection('history')">History</button>
-      <button onclick="showSection('dashboard')">Dashboard</button>
-    </div>
-  </div>
-
-  <section id="patients" class="card">
-    <h2>Patient Details</h2>
-    <input id="patientName" placeholder="Patient name">
-    <input id="patientAge" type="number" placeholder="Age">
-    <select id="patientGender">
-      <option value="">Select gender</option>
-      <option>Male</option>
-      <option>Female</option>
-      <option>Other</option>
-    </select>
-    <input id="patientPhone" placeholder="Phone number">
-    <button onclick="addPatient()">Add Patient</button>
-    <div id="patientList"></div>
-  </section>
-
-  <section id="medicines" class="card hidden">
-    <h2>Medicine Reminder</h2>
-    <select id="medicinePatient"></select>
-    <input id="medicineName" placeholder="Medicine name">
-    <input id="medicineDosage" placeholder="Dosage (as prescribed)">
-    <input id="medicineTime" type="time">
-    <select id="medicineFrequency">
-      <option value="Daily">Daily</option>
-      <option value="Once">Once</option>
-      <option value="Twice daily">Twice daily</option>
-      <option value="Three times daily">Three times daily</option>
-    </select>
-    <button onclick="addMedicine()">Add Medicine</button>
-    <div id="medicineList"></div>
-  </section>
-
-  <section id="diseases" class="card hidden">
-    <h2>Disease Records</h2>
-    <select id="diseasePatient"></select>
-    <input id="diseaseName" placeholder="Disease name">
-    <textarea id="diseaseDetails" placeholder="Notes"></textarea>
-    <button onclick="addDisease()">Save Disease</button>
-    <div id="diseaseList"></div>
-  </section>
-
-  <section id="appointments" class="card hidden">
-    <h2>Doctor Appointments</h2>
-    <select id="appointmentPatient"></select>
-    <input id="doctorName" placeholder="Doctor name">
-    <input id="appointmentDate" type="datetime-local">
-    <textarea id="appointmentNotes" placeholder="Appointment notes"></textarea>
-    <button onclick="addAppointment()">Add Appointment</button>
-    <div id="appointmentList"></div>
-  </section>
-
-  <section id="history" class="card hidden">
-    <h2>Medicine History</h2>
-    <div id="historyList"></div>
-  </section>
-
-  <section id="dashboard" class="card hidden">
-    <h2>Dashboard</h2>
-    <p>Welcome to MediGuardian.</p>
-    <p>Manage patient records, medicine reminders, diseases and appointments from here.</p>
-  </section>
-
+<div class="card">
+<h3>📅 Appointments</h3>
+<h2 id="ac">0</h2>
+</div>
+<div class="card">
+<h3>⚠️ Alerts</h3>
+<h2 id="alc">0</h2>
 </div>
 </div>
 
-<!-- FOOTER: PAGE KE SABSE NICHE -->
+<section>
+<h2>💊 Add Medicine</h2>
+<form id="medicineForm">
+<input id="medicine" placeholder="Medicine Name" required>
+<input id="dose" placeholder="Dose / Instructions">
+<label>Reminder Time</label>
+<input id="time" type="time" required>
+<label>Expiry Date</label>
+<input id="expiry" type="date">
+<label>Medicine Stock</label>
+<input id="stock" type="number" min="0" placeholder="Remaining tablets">
+<button type="submit">Save Medicine</button>
+</form>
+<div id="medicineList"></div>
+</section>
+
+<section>
+<h2>🩺 Doctor Appointment</h2>
+<form id="appointmentForm">
+<input id="doctor" placeholder="Doctor Name" required>
+<input id="hospital" placeholder="Hospital Name">
+<label>Appointment Date</label>
+<input id="date" type="date" required>
+<input id="reason" placeholder="Reason for visit">
+<button type="submit">Save Appointment</button>
+</form>
+<div id="appointmentList"></div>
+</section>
+
+<section>
+<h2>🏥 Hospital Visit History</h2>
+<form id="historyForm">
+<input id="oldDoctor" placeholder="Doctor Name" required>
+<input id="oldHospital" placeholder="Hospital Name">
+<label>Visit Date</label>
+<input id="visitDate" type="date" required>
+<textarea id="notes" placeholder="Visit details / Notes"></textarea>
+<button type="submit">Save Visit</button>
+</form>
+<div id="historyList"></div>
+</section>
+
+<section>
+<h2>🔔 Notification Settings</h2>
+<button onclick="enableNotifications()">Enable Browser Alerts</button>
+<p id="notificationStatus">Alerts not enabled</p>
+</section>
+
+</div>
+
 <footer>
-  <b>2026 | Founder: Law Gupta</b>
-  <p>MediGuardian © 2026. All Rights Reserved.</p>
+© 2026 MedGuardian | Patient Care System
 </footer>
 
 <script>
-// SUPABASE CONFIGURATION
-const SUPABASE_URL = "https://zmeosvpskqwvfwqkgomv.supabase.co";
-const SUPABASE_KEY = "sb_publishable_2DlVeCZuKBb_oBufj_ieIw_3i9obhc0";
+let medicines=JSON.parse(localStorage.getItem("mg_medicines")||"[]");
+let appointments=JSON.parse(localStorage.getItem("mg_appointments")||"[]");
+let history=JSON.parse(localStorage.getItem("mg_history")||"[]");
 
-const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-
-let currentUser = null;
-let patients = [];
-let medicines = [];
-let diseases = [];
-let appointments = [];
-let historyRecords = [];
-let reminderTimer = null;
-let notified = {};
-
-function message(text){
-  document.getElementById("authMessage").innerText=text;
+function save(){
+ localStorage.setItem("mg_medicines",JSON.stringify(medicines));
+ localStorage.setItem("mg_appointments",JSON.stringify(appointments));
+ localStorage.setItem("mg_history",JSON.stringify(history));
+ render();
 }
 
-// REGISTER
-async function register(){
-  const email=document.getElementById("email").value.trim();
-  const password=document.getElementById("password").value;
-  if(!email || !password){message("Enter email and password.");return;}
-
-  const {error}=await db.auth.signUp({email,password});
-
-  if(error) message(error.message);
-  else message("Registration successful. Check your email if confirmation is required.");
+function safe(text){
+ return String(text||"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",
+ '"':"&quot;","'":"&#39;"
+ }[c]));
 }
 
-// LOGIN
-async function login(){
-  const email=document.getElementById("email").value.trim();
-  const password=document.getElementById("password").value;
+function render(){
+ document.getElementById("mc").innerText=medicines.length;
+ document.getElementById("ac").innerText=appointments.length;
 
-  if(!email || !password){message("Enter email and password.");return;}
+ let alerts=medicines.filter(m=>
+ (m.expiry && new Date(m.expiry+"T00:00:00")<new Date(new Date().toDateString())) ||
+ m.stock!=="" && Number(m.stock)<=5
+ );
 
-  const {data,error}=await db.auth.signInWithPassword({email,password});
+ document.getElementById("alc").innerText=alerts.length;
 
-  if(error) message(error.message);
-  else{
-    currentUser=data.user;
-    await openApp();
-  }
+ document.getElementById("medicineList").innerHTML=
+ medicines.map((m,i)=>`
+ <div class="item">
+ <div>
+ <b>${safe(m.name)}</b><br>
+ ${safe(m.dose)}<br>
+ Reminder: ${safe(m.time)}<br>
+ Expiry: ${safe(m.expiry||"Not set")}<br>
+ Stock: ${safe(m.stock||"Not set")}
+ ${m.expiry && new Date(m.expiry+"T00:00:00")<new Date(new Date().toDateString())?'<p class="alert">EXPIRED MEDICINE</p>':''}
+ ${m.stock!=="" && Number(m.stock)<=5?'<p class="alert">LOW STOCK ALERT</p>':''}
+ </div>
+ <button onclick="removeMedicine(${i})">Delete</button>
+ </div>`).join("");
+
+ document.getElementById("appointmentList").innerHTML=
+ appointments.map((a,i)=>`
+ <div class="item">
+ <div>
+ <b>${safe(a.doctor)}</b><br>
+ ${safe(a.hospital)}<br>
+ Date: ${safe(a.date)}<br>
+ ${safe(a.reason)}
+ </div>
+ <button onclick="removeAppointment(${i})">Delete</button>
+ </div>`).join("");
+
+ document.getElementById("historyList").innerHTML=
+ history.map((h,i)=>`
+ <div class="item">
+ <div>
+ <b>${safe(h.oldDoctor)}</b><br>
+ ${safe(h.oldHospital)}<br>
+ Visit: ${safe(h.visitDate)}<br>
+ ${safe(h.notes)}
+ </div>
+ <button onclick="removeHistory(${i})">Delete</button>
+ </div>`).join("");
 }
 
-// LOGOUT
-async function logout(){
-  stopReminders();
-  await db.auth.signOut();
-  currentUser=null;
-  document.getElementById("app").classList.add("hidden");
-  document.getElementById("authBox").classList.remove("hidden");
+document.getElementById("medicineForm").onsubmit=function(e){
+ e.preventDefault();
+ medicines.push({
+ name:medicine.value,
+ dose:dose.value,
+ time:time.value,
+ expiry:expiry.value,
+ stock:stock.value
+ });
+ this.reset();
+ save();
+};
+
+document.getElementById("appointmentForm").onsubmit=function(e){
+ e.preventDefault();
+ appointments.push({
+ doctor:doctor.value,
+ hospital:hospital.value,
+ date:date.value,
+ reason:reason.value
+ });
+ this.reset();
+ save();
+};
+
+document.getElementById("historyForm").onsubmit=function(e){
+ e.preventDefault();
+ history.push({
+ oldDoctor:oldDoctor.value,
+ oldHospital:oldHospital.value,
+ visitDate:visitDate.value,
+ notes:notes.value
+ });
+ this.reset();
+ save();
+};
+
+function removeMedicine(i){
+ if(confirm("Delete medicine?")){
+ medicines.splice(i,1);save();
+ }
+}
+function removeAppointment(i){
+ if(confirm("Delete appointment?")){
+ appointments.splice(i,1);save();
+ }
+}
+function removeHistory(i){
+ if(confirm("Delete visit?")){
+ history.splice(i,1);save();
+ }
 }
 
-// OPEN APP
-async function openApp(){
-  document.getElementById("authBox").classList.add("hidden");
-  document.getElementById("app").classList.remove("hidden");
-  document.getElementById("welcome").innerText="Welcome, "+(currentUser.email || "User");
-  await loadAll();
-  startReminders();
+async function enableNotifications(){
+ if(!("Notification" in window)){
+ alert("Notifications not supported");
+ return;
+ }
+ let p=await Notification.requestPermission();
+ document.getElementById("notificationStatus").innerText=
+ p==="granted"?"Notifications enabled":"Permission not granted";
 }
 
-// LOAD TABLE
-async function loadTable(table){
-  const {data,error}=await db.from(table).select("*").order("created_at",{ascending:false});
-  if(error){console.error(table,error.message);return [];}
-  return data || [];
-}
-
-async function loadAll(){
-  [patients,medicines,diseases,appointments,historyRecords]=await Promise.all([
-    loadTable("patients"),
-    loadTable("medicines"),
-    loadTable("diseases"),
-    loadTable("appointments"),
-    loadTable("history")
-  ]);
-
-  updateDashboard();
-  updatePatientDropdowns();
-  renderPatients();
-  renderMedicines();
-  renderDiseases();
-  renderAppointments();
-  renderHistory();
-}
-
-// DASHBOARD
-function updateDashboard(){
-  document.getElementById("patientCount").innerText=patients.length;
-  document.getElementById("medicineCount").innerText=medicines.length;
-  document.getElementById("appointmentCount").innerText=appointments.length;
-}
-
-// PATIENT DROPDOWNS
-function updatePatientDropdowns(){
-  ["medicinePatient","diseasePatient","appointmentPatient"].forEach(id=>{
-    const select=document.getElementById(id);
-    select.innerHTML='<option value="">Select patient</option>';
-
-    patients.forEach(p=>{
-      select.innerHTML+=`<option value="${p.id}">${escapeHTML(p.name)}</option>`;
-    });
-  });
-}
-
-// ADD PATIENT
-async function addPatient(){
-  const name=document.getElementById("patientName").value.trim();
-  const age=document.getElementById("patientAge").value;
-  const gender=document.getElementById("patientGender").value;
-  const phone=document.getElementById("patientPhone").value.trim();
-
-  if(!name){alert("Enter patient name.");return;}
-
-  const {error}=await db.from("patients").insert({
-    user_id:currentUser.id,name,age:age?Number(age):null,gender,phone
-  });
-
-  if(error) alert(error.message);
-  else{
-    document.getElementById("patientName").value="";
-    document.getElementById("patientAge").value="";
-    document.getElementById("patientGender").value="";
-    document.getElementById("patientPhone").value="";
-    await loadAll();
-  }
-}
-
-function renderPatients(){
-  const box=document.getElementById("patientList");
-  box.innerHTML="";
-
-  patients.forEach(p=>{
-    box.innerHTML+=`<div class="item">
-      <b>${escapeHTML(p.name)}</b><br>
-      Age: ${p.age??"-"} | Gender: ${escapeHTML(p.gender||"-")}<br>
-      Phone: ${escapeHTML(p.phone||"-")}<br>
-      <button class="danger" onclick="removeRecord('patients','${p.id}')">Delete</button>
-    </div>`;
-  });
-}
-
-// ADD MEDICINE
-async function addMedicine(){
-  const patient_id=document.getElementById("medicinePatient").value;
-  const name=document.getElementById("medicineName").value.trim();
-  const dosage=document.getElementById("medicineDosage").value.trim();
-  const time=document.getElementById("medicineTime").value;
-  const frequency=document.getElementById("medicineFrequency").value;
-
-  if(!patient_id||!name||!time){alert("Select patient, medicine and time.");return;}
-
-  const {error}=await db.from("medicines").insert({
-    user_id:currentUser.id,patient_id,name,dosage,time,frequency
-  });
-
-  if(error) alert(error.message);
-  else{
-    document.getElementById("medicineName").value="";
-    document.getElementById("medicineDosage").value="";
-    document.getElementById("medicineTime").value="";
-    await loadAll();
-  }
-}
-
-function renderMedicines(){
-  const box=document.getElementById("medicineList");
-  box.innerHTML="";
-
-  medicines.forEach(m=>{
-    const patient=patients.find(p=>p.id===m.patient_id);
-    box.innerHTML+=`<div class="item">
-      <b>${escapeHTML(m.name)}</b><br>
-      Patient: ${escapeHTML(patient?.name||"Unknown")}<br>
-      Dosage: ${escapeHTML(m.dosage||"-")}<br>
-      Time: ${escapeHTML(m.time||"-")}<br>
-      Frequency: ${escapeHTML(m.frequency||"-")}<br>
-      <button class="success" onclick="markTaken('${m.id}')">Taken</button>
-      <button class="danger" onclick="removeRecord('medicines','${m.id}')">Delete</button>
-    </div>`;
-  });
-}
-
-// MEDICINE HISTORY
-async function markTaken(id){
-  const medicine=medicines.find(m=>m.id===id);
-  if(!medicine)return;
-
-  const {error}=await db.from("history").insert({
-    user_id:currentUser.id,
-    patient_id:medicine.patient_id,
-    medicine_name:medicine.name,
-    status:"Taken",
-    taken_at:new Date().toISOString()
-  });
-
-  if(error) alert(error.message);
-  else{alert("Medicine marked as taken.");await loadAll();}
-}
-
-// ADD DISEASE
-async function addDisease(){
-  const patient_id=document.getElementById("diseasePatient").value;
-  const name=document.getElementById("diseaseName").value.trim();
-  const details=document.getElementById("diseaseDetails").value.trim();
-
-  if(!patient_id||!name){alert("Select patient and enter disease name.");return;}
-
-  const {error}=await db.from("diseases").insert({
-    user_id:currentUser.id,patient_id,name,details
-  });
-
-  if(error) alert(error.message);
-  else{
-    document.getElementById("diseaseName").value="";
-    document.getElementById("diseaseDetails").value="";
-    await loadAll();
-  }
-}
-
-function renderDiseases(){
-  const box=document.getElementById("diseaseList");
-  box.innerHTML="";
-
-  diseases.forEach(d=>{
-    const patient=patients.find(p=>p.id===d.patient_id);
-    box.innerHTML+=`<div class="item">
-      <b>${escapeHTML(d.name)}</b><br>
-      Patient: ${escapeHTML(patient?.name||"Unknown")}<br>
-      Notes: ${escapeHTML(d.details||"-")}<br>
-      <button class="danger" onclick="removeRecord('diseases','${d.id}')">Delete</button>
-    </div>`;
-  });
-}
-
-// ADD APPOINTMENT
-async function addAppointment(){
-  const patient_id=document.getElementById("appointmentPatient").value;
-  const doctor_name=document.getElementById("doctorName").value.trim();
-  const appointment_date=document.getElementById("appointmentDate").value;
-  const notes=document.getElementById("appointmentNotes").value.trim();
-
-  if(!patient_id||!doctor_name||!appointment_date){
-    alert("Select patient, doctor and date.");
-    return;
-  }
-
-  const {error}=await db.from("appointments").insert({
-    user_id:currentUser.id,patient_id,doctor_name,
-    appointment_date:new Date(appointment_date).toISOString(),notes
-  });
-
-  if(error) alert(error.message);
-  else{
-    document.getElementById("doctorName").value="";
-    document.getElementById("appointmentDate").value="";
-    document.getElementById("appointmentNotes").value="";
-    await loadAll();
-  }
-}
-
-function renderAppointments(){
-  const box=document.getElementById("appointmentList");
-  box.innerHTML="";
-
-  appointments.forEach(a=>{
-    const patient=patients.find(p=>p.id===a.patient_id);
-    box.innerHTML+=`<div class="item">
-      <b>Dr. ${escapeHTML(a.doctor_name)}</b><br>
-      Patient: ${escapeHTML(patient?.name||"Unknown")}<br>
-      Date: ${new Date(a.appointment_date).toLocaleString()}<br>
-      Notes: ${escapeHTML(a.notes||"-")}<br>
-      <button class="danger" onclick="removeRecord('appointments','${a.id}')">Delete</button>
-    </div>`;
-  });
-}
-
-// RENDER HISTORY
-function renderHistory(){
-  const box=document.getElementById("historyList");
-  box.innerHTML="";
-
-  historyRecords.forEach(h=>{
-    const patient=patients.find(p=>p.id===h.patient_id);
-    box.innerHTML+=`<div class="item">
-      <b>${escapeHTML(h.medicine_name)}</b><br>
-      Patient: ${escapeHTML(patient?.name||"Unknown")}<br>
-      Status: ${escapeHTML(h.status||"-")}<br>
-      Date: ${h.taken_at?new Date(h.taken_at).toLocaleString():"-"}
-    </div>`;
-  });
-}
-
-// DELETE RECORD
-async function removeRecord(table,id){
-  if(!confirm("Are you sure you want to delete this record?"))return;
-
-  const {error}=await db.from(table).delete().eq("id",id);
-  if(error) alert(error.message);
-  else await loadAll();
-}
-
-// REMINDERS
-function startReminders(){
-  stopReminders();
-
-  if("Notification" in window && Notification.permission==="default"){
-    Notification.requestPermission();
-  }
-
-  checkReminders();
-  reminderTimer=setInterval(checkReminders,30000);
-}
-
-function stopReminders(){
-  if(reminderTimer){
-    clearInterval(reminderTimer);
-    reminderTimer=null;
-  }
-}
-
+// Check scheduled medicine reminders every minute
 function checkReminders(){
-  const now=new Date();
-  const currentTime=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+ if(!("Notification" in window) ||
+ Notification.permission!=="granted")return;
 
-  medicines.forEach(m=>{
-    if(m.time===currentTime){
-      const key=m.id+"_"+now.toDateString()+"_"+currentTime;
+ let now=new Date();
+ let current=now.toTimeString().slice(0,5);
+ let today=now.toISOString().slice(0,10);
 
-      if(!notified[key]){
-        notified[key]=true;
-        const patient=patients.find(p=>p.id===m.patient_id);
-        const text=`Reminder: ${m.name} for ${patient?.name||"patient"}`;
-
-        if("Notification" in window && Notification.permission==="granted"){
-          new Notification("MediGuardian – Medicine Reminder",{body:text});
-        }else{
-          alert(text);
-        }
-      }
-    }
-  });
+ medicines.forEach((m,i)=>{
+ let key="mg_reminder_"+today+"_"+current+"_"+i;
+ if(m.time===current && !localStorage.getItem(key)){
+ new Notification("MedGuardian Medicine Reminder",{
+ body:"Reminder for "+m.name+" - Follow your prescription."
+ });
+ localStorage.setItem(key,"1");
+ }
+ });
 }
 
-// NAVIGATION
-function showSection(section){
-  document.querySelectorAll("section").forEach(s=>s.classList.add("hidden"));
-  document.getElementById(section).classList.remove("hidden");
-}
-
-// ESCAPE HTML
-function escapeHTML(value){
-  return String(value??"").replace(/[&<>"']/g,char=>({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  }[char]));
-}
-
-// CHECK SESSION
-async function initialize(){
-  const {data}=await db.auth.getSession();
-
-  if(data.session){
-    currentUser=data.session.user;
-    await openApp();
-  }
-}
-
-db.auth.onAuthStateChange((event,session)=>{
-  if(session && !currentUser){
-    currentUser=session.user;
-    openApp();
-  }
-});
-
-initialize();
+render();
+setInterval(checkReminders,30000);
 </script>
 
 </body>
