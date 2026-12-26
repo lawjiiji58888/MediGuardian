@@ -2,150 +2,113 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>MedGuardian - Smart Patient Care</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MedGuardian | Patient Care</title>
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{
- background:#050505;
- color:#f5f5f5;
- font-family:Arial,sans-serif;
-}
-.app{display:flex;min-height:100vh}
-.sidebar{
- width:240px;background:#0b0b0b;
- border-right:1px solid #222;
- padding:25px 16px;flex-shrink:0;
-}
-.logo{font-size:23px;font-weight:bold;margin-bottom:35px}
-.logo span{color:#00d99a}
-.nav{
- width:100%;display:block;text-align:left;
- background:transparent;color:#999;
- padding:14px;margin:5px 0;
- border-radius:10px;border:0;cursor:pointer;
-}
-.nav.active,.nav:hover{background:#123b2c;color:#00e6a0}
-.main{flex:1;padding:28px;min-width:0}
-.top{
- display:flex;justify-content:space-between;
- align-items:center;gap:12px;margin-bottom:30px;
-}
-.top h2{font-size:25px}
-.profile{background:#151515;padding:10px 16px;border-radius:30px;color:#00dc98}
+body{background:#070707;color:#fff;font-family:Arial,sans-serif}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+#auth{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.authbox{width:100%;max-width:410px;background:#121212;border:1px solid #292929;border-radius:20px;padding:30px}
+.authbox h1{text-align:center;margin-bottom:8px}
+.authbox>p{text-align:center;color:#999;margin-bottom:25px}
+.authbox label{display:block;color:#bbb;font-size:13px;margin:15px 0}
+.authbox input{width:100%;margin-top:8px;padding:13px;background:#202020;color:white;border:1px solid #444;border-radius:9px}
+.btn{background:#00d49a;color:#001b12;border:0;padding:12px 17px;border-radius:9px;font-weight:bold}
+.authbox .btn{width:100%;margin-top:10px}
+.authbox .switch{background:transparent;color:#00d49a;margin-top:15px}
+#authMessage{color:#ff7979;text-align:center;margin-top:12px;font-size:13px}
+#app{display:none;min-height:100vh}
+body.logged-in #auth{display:none}
+body.logged-in #app{display:flex}
+.sidebar{width:235px;background:#101010;border-right:1px solid #252525;padding:23px 15px;flex-shrink:0}
+.logo{font-size:23px;font-weight:bold;margin-bottom:32px;padding-left:7px}
+.logo span{color:#00d49a}
+.nav{display:block;width:100%;padding:14px;text-align:left;background:transparent;color:#aaa;border:0;border-radius:9px;margin:5px 0}
+.nav.active,.nav:hover{background:#123a2c;color:#00df9c}
+.main{flex:1;padding:27px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:28px}
+.top h2{font-size:23px}
+.profile{display:flex;align-items:center;gap:10px;background:#161616;padding:9px 12px;border-radius:10px;color:#00dc98}
+.logout{background:#421919;color:#ff8585;border:0;border-radius:7px;padding:8px}
 .page{display:none}
 .page.active{display:block}
-.welcome{margin-bottom:25px}
-.welcome h1{font-size:30px;margin-bottom:8px}
+.welcome{margin-bottom:24px}
+.welcome h1{font-size:29px;margin-bottom:8px}
 .muted{color:#999;font-size:13px}
-.stats{
- display:grid;grid-template-columns:repeat(4,1fr);
- gap:15px;margin-bottom:25px;
-}
-.card{
- padding:22px;border-radius:17px;
- min-height:165px;
-}
-.card .ico{font-size:26px}
-.card h2{font-size:34px;margin:18px 0}
-.card p{font-size:14px;color:#aaa}
-.green{background:#002016;color:#00e69a}
-.blue{background:#071526;color:#62b5ff}
-.orange{background:#211504;color:#ff922f}
-.purple{background:#170c24;color:#b875ff}
-.panel{
- background:#0d0d0d;border:1px solid #242424;
- border-radius:16px;padding:20px;margin-bottom:20px;
-}
-.panel h3{margin-bottom:17px;font-size:19px}
-.row{
- display:flex;justify-content:space-between;
- align-items:center;gap:10px;
- padding:15px 0;border-bottom:1px solid #222;
-}
-.row:last-child{border-bottom:0}
-.row small{display:block;color:#999;margin-top:6px}
-.badge{
- padding:6px 12px;border-radius:20px;
- font-size:12px;font-weight:bold;
- background:#153b2a;color:#00e69a;
-}
-.pending{background:#38210b;color:#ff9a45}
-.expired{background:#3c1212;color:#ff7777}
-input,textarea,select{
- width:100%;padding:13px;margin-top:7px;
- background:#171717;border:1px solid #333;
- border-radius:9px;color:white;
-}
-label{display:block;color:#bbb;font-size:13px;margin-bottom:14px}
-button{cursor:pointer}
-.btn{
- background:#00c991;color:#00150e;
- border:0;padding:12px 18px;
- border-radius:9px;font-weight:bold;
-}
-.delete{
- background:#351515;color:#ff7777;
- border:0;padding:9px;border-radius:8px;
-}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.card{padding:20px;border-radius:15px;min-height:145px}
+.card h2{font-size:32px;margin:17px 0 7px}
+.card p{font-size:13px;color:#bbb}
+.green{background:#08251b;color:#00e5a0}
+.blue{background:#0a1b30;color:#63b7ff}
+.orange{background:#291a08;color:#ffa044}
+.purple{background:#21132d;color:#c58aff}
+.panel{background:#111;border:1px solid #292929;border-radius:15px;padding:19px;margin-bottom:17px}
+.panel h3{margin-bottom:16px;font-size:17px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 0;border-bottom:1px solid #292929}
+.row:last-child{border:0}
+.row small{display:block;color:#999;margin-top:6px;font-size:12px}
+.badge{font-size:11px;padding:6px 10px;border-radius:20px;background:#123b2c;color:#00e5a0}
+.warn{background:#40280b;color:#ffb15d}
+.bad{background:#431616;color:#ff8585}
+input,textarea{width:100%;padding:12px;margin-top:7px;background:#1a1a1a;border:1px solid #393939;border-radius:8px;color:white}
+label{display:block;color:#bbb;font-size:13px;margin-bottom:12px}
 form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.full{grid-column:1/-1}
 .formend{grid-column:1/-1;text-align:right}
-.empty{padding:20px;text-align:center;color:#777}
-.search{max-width:220px}
-.notice{
- background:#211a09;color:#ffc56a;
- padding:13px;border-radius:10px;font-size:12px;
- margin-top:15px;
-}
-@media(max-width:950px){
- .stats{grid-template-columns:repeat(2,1fr)}
-}
+.danger{background:#421919;color:#ff8585;border:0;padding:8px 10px;border-radius:7px}
+.empty{text-align:center;color:#777;padding:22px}
+.search{max-width:230px}
+.notice{background:#211b0b;color:#ffca73;padding:13px;border-radius:9px;font-size:12px;margin-top:15px}
+@media(max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:650px){
- .app{display:block}
- .sidebar{
- width:100%;padding:12px;
- display:flex;flex-wrap:wrap;gap:4px;
- }
- .logo{width:100%;margin:0 5px 10px}
+ .sidebar{width:100%;display:flex;flex-wrap:wrap;padding:10px;gap:3px}
+ #app{display:block}
+ .logo{width:100%;margin:0 5px 8px}
  .nav{width:auto;padding:10px;font-size:12px}
- .main{padding:18px 12px}
- .top h2{font-size:19px}
- .welcome h1{font-size:24px}
- .stats{gap:9px}
- .card{padding:14px;min-height:140px}
- .card h2{font-size:27px}
- .panel{padding:15px}
+ .main{padding:16px 12px}
+ .top h2{font-size:18px}
+ .welcome h1{font-size:23px}
+ .card{padding:13px;min-height:125px}
+ .card h2{font-size:25px}
+ .panel{padding:14px}
  form{grid-template-columns:1fr}
- .full,.formend{grid-column:1}
+ .formend{grid-column:1}
+ .profile{font-size:12px}
 }
 </style>
 </head>
 
 <body>
-<div id="loginScreen">
-  <div class="login-box">
-    <div style="font-size:42px">✚</div>
-    <h1>Med<span style="color:#00dc98">Guardian</span></h1>
-    <p>Patient Secure Login</p>
 
-    <form id="loginForm">
-      <label>Email Address
-        <input type="email" id="loginEmail" required placeholder="Enter email">
-      </label>
+<!-- LOGIN AND REGISTER -->
+<div id="auth">
+ <div class="authbox">
+  <h1>✚ Med<span style="color:#00d49a">Guardian</span></h1>
+  <p id="authTitle">Welcome Back! Login to Continue</p>
 
-      <label>Password
-        <input type="password" id="loginPassword" required minlength="8" placeholder="Minimum 8 characters">
-      </label>
+  <form id="authForm">
+   <label>Email Address
+    <input type="email" id="email" required placeholder="Enter your email">
+   </label>
+   <label>Password
+    <input type="password" id="password" required minlength="8" placeholder="Minimum 8 characters">
+   </label>
+   <button class="btn" id="authButton">Login</button>
+  </form>
 
-      <button class="btn" id="loginButton" type="submit">Create Account</button>
-    </form>
+  <div id="authMessage"></div>
 
-    <p id="loginMessage" style="color:#ff7777;margin-top:15px"></p>
-    <small style="color:#888">Your personal healthcare dashboard</small>
-  </div>
-</div><div class="app">
+  <button class="btn switch" id="switchButton" type="button" onclick="switchMode()">
+   New Patient? Register
+  </button>
+ </div>
+</div>
+
+<!-- MAIN WEBSITE -->
+<div id="app">
 
 <aside class="sidebar">
  <div class="logo">✚ Med<span>Guardian</span></div>
@@ -160,42 +123,29 @@ form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 
 <div class="top">
  <h2 id="pageTitle">Dashboard</h2>
- <div class="profile">👤 Patient</div>
+ <div class="profile">
+  👤 Patient
+  <button class="logout" onclick="logout()">Logout ↗</button>
+ </div>
 </div>
 
 <!-- DASHBOARD -->
 <section class="page active" id="dashboard">
 
 <div class="welcome">
- <h1>Good Morning, Patient 👋</h1>
- <p class="muted">Welcome to your personal healthcare dashboard.</p>
+ <h1>Welcome to MedGuardian 👋</h1>
+ <p class="muted">Your personal healthcare dashboard.</p>
 </div>
 
 <div class="stats">
- <div class="card green">
-  <div class="ico">💊</div>
-  <h2 id="mc">00</h2>
-  <p>Today's Medicines</p>
- </div>
- <div class="card blue">
-  <div class="ico">📅</div>
-  <h2 id="ac">00</h2>
-  <p>Upcoming Appointments</p>
- </div>
- <div class="card orange">
-  <div class="ico">⚠️</div>
-  <h2 id="lc">00</h2>
-  <p>Low Stock Alerts</p>
- </div>
- <div class="card purple">
-  <div class="ico">🏥</div>
-  <h2 id="hc">00</h2>
-  <p>Hospital Visits</p>
- </div>
+ <div class="card green">💊<h2 id="mc">0</h2><p>Medicines</p></div>
+ <div class="card blue">📅<h2 id="ac">0</h2><p>Appointments</p></div>
+ <div class="card orange">⚠️<h2 id="lc">0</h2><p>Medicine Alerts</p></div>
+ <div class="card purple">🏥<h2 id="hc">0</h2><p>Hospital Visits</p></div>
 </div>
 
 <div class="panel">
- <h3>💊 Today's Medicine</h3>
+ <h3>💊 Today's Medicines</h3>
  <div id="todayList"></div>
 </div>
 
@@ -209,279 +159,291 @@ form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
  <div id="dashboardAlerts"></div>
 </div>
 
-<div class="notice">
- Always follow your doctor's prescription. MedGuardian is a personal record and reminder tool, not a medical diagnosis system.
-</div>
-
+<div class="notice">Always follow your doctor's prescription. MedGuardian does not provide medical diagnosis.</div>
 </section>
 
 <!-- MEDICINES -->
 <section class="page" id="medicines">
-
-<div class="panel">
-<h3>➕ Add New Medicine</h3>
-
-<form id="medicineForm">
- <label>Medicine Name
- <input id="mname" required placeholder="Medicine name"></label>
-
- <label>Dose / Instructions
- <input id="mdose" placeholder="As prescribed"></label>
-
- <label>Reminder Time
- <input id="mtime" type="time" required></label>
-
- <label>Expiry Date
- <input id="mexpiry" type="date"></label>
-
- <label>Available Stock
- <input id="mstock" type="number" min="0" placeholder="Tablets remaining"></label>
-
- <label>Low Stock Limit
- <input id="mlimit" type="number" min="0" value="5"></label>
-
- <label>Start Date
- <input id="mstart" type="date"></label>
-
- <label>End Date
- <input id="mend" type="date"></label>
-
- <div class="formend">
- <button class="btn">Save Medicine</button>
+ <div class="panel">
+  <h3>➕ Add Medicine</h3>
+  <form id="medicineForm">
+   <label>Medicine Name<input id="mname" required placeholder="Medicine name"></label>
+   <label>Dose<input id="mdose" placeholder="As prescribed"></label>
+   <label>Reminder Time<input id="mtime" type="time" required></label>
+   <label>Expiry Date<input id="mexpiry" type="date"></label>
+   <label>Available Stock<input id="mstock" type="number" min="0" placeholder="Tablets"></label>
+   <label>Low Stock Limit<input id="mlimit" type="number" min="0" value="5"></label>
+   <div class="formend"><button class="btn">Save Medicine</button></div>
+  </form>
  </div>
-</form>
-</div>
-
-<div class="panel">
-<h3>My Medicines</h3>
-<input class="search" id="medicineSearch" placeholder="Search medicine...">
-<div id="allMedicines"></div>
-</div>
-
+ <div class="panel">
+  <h3>My Medicines</h3>
+  <input id="searchMedicine" class="search" placeholder="Search medicine">
+  <div id="allMedicines"></div>
+ </div>
 </section>
 
 <!-- APPOINTMENTS -->
 <section class="page" id="appointments">
-
-<div class="panel">
-<h3>➕ Add Doctor Appointment</h3>
-
-<form id="appointmentForm">
- <label>Doctor Name
- <input id="doctor" required placeholder="Doctor name"></label>
-
- <label>Hospital Name
- <input id="hospital" placeholder="Hospital name"></label>
-
- <label>Appointment Date
- <input id="adate" type="date" required></label>
-
- <label>Appointment Time
- <input id="atime" type="time"></label>
-
- <label>Department
- <input id="department" placeholder="Cardiology etc."></label>
-
- <label>Reason
- <input id="reason" placeholder="Reason for visit"></label>
-
- <div class="formend">
- <button class="btn">Save Appointment</button>
+ <div class="panel">
+  <h3>➕ Add Doctor Appointment</h3>
+  <form id="appointmentForm">
+   <label>Doctor Name<input id="doctor" required placeholder="Dr. Name"></label>
+   <label>Hospital Name<input id="hospital" placeholder="Hospital"></label>
+   <label>Appointment Date<input id="adate" type="date" required></label>
+   <label>Appointment Time<input id="atime" type="time"></label>
+   <label>Department<input id="dept" placeholder="Department"></label>
+   <label>Reason<input id="reason" placeholder="Visit reason"></label>
+   <div class="formend"><button class="btn">Save Appointment</button></div>
+  </form>
  </div>
-</form>
-</div>
-
-<div class="panel">
-<h3>My Appointments</h3>
-<div id="allAppointments"></div>
-</div>
+ <div class="panel">
+  <h3>My Appointments</h3>
+  <div id="allAppointments"></div>
+ </div>
 </section>
 
 <!-- HISTORY -->
 <section class="page" id="history">
-
-<div class="panel">
-<h3>➕ Add Hospital Visit</h3>
-
-<form id="historyForm">
- <label>Doctor Name
- <input id="hdoctor" required></label>
-
- <label>Hospital Name
- <input id="hhospital"></label>
-
- <label>Visit Date
- <input id="hdate" type="date" required></label>
-
- <label>Department
- <input id="hdept"></label>
-
- <label class="full">Visit Details
- <textarea id="hnotes" rows="3"></textarea></label>
-
- <div class="formend">
- <button class="btn">Save Visit</button>
+ <div class="panel">
+  <h3>➕ Add Hospital Visit</h3>
+  <form id="historyForm">
+   <label>Doctor Name<input id="hdoctor" required></label>
+   <label>Hospital Name<input id="hhospital"></label>
+   <label>Visit Date<input id="hdate" type="date" required></label>
+   <label>Department<input id="hdept"></label>
+   <label style="grid-column:1/-1">Visit Details<textarea id="hnotes"></textarea></label>
+   <div class="formend"><button class="btn">Save Visit</button></div>
+  </form>
  </div>
-</form>
-</div>
-
-<div class="panel">
-<h3>Previous Hospital Visits</h3>
-<div id="allHistory"></div>
-</div>
+ <div class="panel">
+  <h3>Previous Hospital Visits</h3>
+  <div id="allHistory"></div>
+ </div>
 </section>
 
 <!-- ALERTS -->
 <section class="page" id="alerts">
  <div class="panel">
- <h3>🔔 Medicine Expiry & Stock Alerts</h3>
- <div id="allAlerts"></div>
+  <h3>🔔 Medicine Alerts</h3>
+  <div id="allAlerts"></div>
  </div>
 </section>
+
+<footer style="text-align:center;color:#777;padding:20px">
+ MedGuardian © 2026 | Patient Care Management
+</footer>
 
 </main>
 </div>
 
 <script>
-const KEY="medguardian_dark_v2";
+// AUTHENTICATION DEMO
+const ACCOUNT_KEY="mg_account";
+const SESSION_KEY="mg_session";
+let mode="login";
 
-let db;
-try{
- db=JSON.parse(localStorage.getItem(KEY))||
- {medicines:[],appointments:[],history:[]};
-}catch(e){
- db={medicines:[],appointments:[],history:[]};
+async function hashPassword(password,salt){
+ const bytes=new TextEncoder().encode(salt+password);
+ const hash=await crypto.subtle.digest("SHA-256",bytes);
+ return Array.from(new Uint8Array(hash)).map(x=>x.toString(16).padStart(2,"0")).join("");
 }
 
-const $=id=>document.getElementById(id);
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",
- '"':"&quot;","'":"&#39;"
-}[c]));
+function switchMode(){
+ mode=mode==="login"?"register":"login";
+ document.getElementById("authTitle").textContent=
+ mode==="login"?"Welcome Back! Login to Continue":"Create Your Patient Account";
+ document.getElementById("authButton").textContent=
+ mode==="login"?"Login":"Register";
+ document.getElementById("switchButton").textContent=
+ mode==="login"?"New Patient? Register":"Already have an account? Login";
+ document.getElementById("authMessage").textContent="";
+ document.getElementById("authForm").reset();
+}
 
-const today=()=>new Date().toLocaleDateString("en-CA");
-const fmt=d=>d?new Date(d+"T00:00:00").toLocaleDateString():"Not set";
-const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2);
+document.getElementById("authForm").onsubmit=async function(e){
+ e.preventDefault();
+
+ const email=document.getElementById("email").value.trim().toLowerCase();
+ const password=document.getElementById("password").value;
+ const msg=document.getElementById("authMessage");
+
+ if(password.length<8){
+ msg.textContent="Password must be at least 8 characters.";
+ return;
+ }
+
+ if(!crypto.subtle){
+ msg.textContent="Please open the website through HTTPS.";
+ return;
+ }
+
+ let accounts=JSON.parse(localStorage.getItem(ACCOUNT_KEY)||"{}");
+
+ if(mode==="register"){
+  if(accounts[email]){
+   msg.textContent="Account already exists. Please login.";
+   return;
+  }
+
+  const salt=crypto.randomUUID();
+  accounts[email]={salt,hash:await hashPassword(password,salt)};
+  localStorage.setItem(ACCOUNT_KEY,JSON.stringify(accounts));
+
+ }else{
+  const account=accounts[email];
+
+  if(!account || await hashPassword(password,account.salt)!==account.hash){
+   msg.textContent="Incorrect email or password.";
+   return;
+  }
+ }
+
+ sessionStorage.setItem(SESSION_KEY,email);
+ document.body.classList.add("logged-in");
+ loadPatientData();
+ render();
+};
+
+function logout(){
+ if(confirm("Are you sure you want to logout?")){
+  sessionStorage.removeItem(SESSION_KEY);
+  document.body.classList.remove("logged-in");
+  document.getElementById("authForm").reset();
+  mode="login";
+  switchMode();
+ }
+}
+
+// PATIENT DATA
+let db={medicines:[],appointments:[],history:[]};
+let currentEmail="";
+
+function loadPatientData(){
+ currentEmail=sessionStorage.getItem(SESSION_KEY);
+ if(!currentEmail)return;
+ const key="mg_data_"+currentEmail;
+ try{
+  db=JSON.parse(localStorage.getItem(key))||{medicines:[],appointments:[],history:[]};
+ }catch(e){
+  db={medicines:[],appointments:[],history:[]};
+ }
+}
 
 function save(){
- localStorage.setItem(KEY,JSON.stringify(db));
+ localStorage.setItem("mg_data_"+currentEmail,JSON.stringify(db));
  render();
 }
 
-function empty(){
- return '<div class="empty">No records available yet.</div>';
-}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=()=>new Date().toLocaleDateString("en-CA");
+const fmt=d=>d?new Date(d+"T00:00:00").toLocaleDateString():"Not set";
+const empty=()=>'<div class="empty">No records available.</div>';
 
-function stockAlert(m){
- return m.stock!=="" && Number(m.stock)<=Number(m.limit||0);
-}
-
-function expiryAlert(m){
- if(!m.expiry)return false;
- return (new Date(m.expiry+"T00:00:00")-
- new Date(today()+"T00:00:00"))/86400000<=30;
-}
-
-function medicineAlerts(m){
- let a=[];
+function alerts(m){
+ let result=[];
  if(m.expiry){
-  let days=Math.ceil((new Date(m.expiry+"T00:00:00")-
-  new Date(today()+"T00:00:00"))/86400000);
-  if(days<0)a.push("EXPIRED");
-  else if(days<=30)a.push("EXPIRING SOON");
+  let days=Math.ceil((new Date(m.expiry+"T00:00:00")-new Date(today()+"T00:00:00"))/86400000);
+  if(days<0)result.push("EXPIRED");
+  else if(days<=30)result.push("EXPIRING SOON");
  }
- if(stockAlert(m))a.push("LOW STOCK");
- return a;
+ if(m.stock!=="" && Number(m.stock)<=Number(m.limit||0))result.push("LOW STOCK");
+ return result;
 }
 
 function render(){
+ if(!currentEmail)return;
 
- let active=db.medicines.filter(m=>
- (!m.start||m.start<=today())&&
- (!m.end||m.end>=today())
- );
-
- $("mc").textContent=active.length;
+ $("mc").textContent=db.medicines.length;
  $("ac").textContent=db.appointments.filter(a=>a.date>=today()).length;
- $("lc").textContent=db.medicines.filter(m=>stockAlert(m)).length;
+ $("lc").textContent=db.medicines.filter(m=>alerts(m).length).length;
  $("hc").textContent=db.history.length;
 
- $("todayList").innerHTML=active.length?
- active.slice().sort((a,b)=>a.time.localeCompare(b.time))
- .map(m=>`
- <div class="row">
- <div><b>${esc(m.name)}</b>
- <small>${esc(m.dose)} · ${esc(m.time)}</small></div>
- <span class="badge">${esc(m.time)}</span>
- </div>`).join(""):empty();
+ $("todayList").innerHTML=db.medicines.length?
+ db.medicines.slice().sort((a,b)=>a.time.localeCompare(b.time)).map(m=>`
+ <div class="row"><div><b>${esc(m.name)}</b><small>${esc(m.dose)} · ${esc(m.time)}</small></div><span class="badge">${esc(m.time)}</span></div>`).join(""):empty();
 
- let upcoming=db.appointments.filter(a=>a.date>=today())
- .sort((a,b)=>a.date.localeCompare(b.date));
-
+ const upcoming=db.appointments.filter(a=>a.date>=today()).sort((a,b)=>a.date.localeCompare(b.date));
  $("nextVisit").innerHTML=upcoming.length?
- `<b>${esc(upcoming[0].doctor)}</b>
- <small style="display:block;color:#999;margin:8px 0">
- ${esc(upcoming[0].hospital)} · ${fmt(upcoming[0].date)}
- ${esc(upcoming[0].time)}
- </small>`:empty();
+ `<b>${esc(upcoming[0].doctor)}</b><small>${esc(upcoming[0].hospital)} · ${fmt(upcoming[0].date)} · ${esc(upcoming[0].time)}</small>`:empty();
 
- let warning=db.medicines.filter(m=>medicineAlerts(m).length);
-
- $("dashboardAlerts").innerHTML=warning.length?
- warning.map(m=>`
- <div class="row">
- <b>${esc(m.name)}</b>
- <span class="badge pending">${medicineAlerts(m).join(", ")}</span>
- </div>`).join(""):empty();
+ const warnings=db.medicines.filter(m=>alerts(m).length);
+ $("dashboardAlerts").innerHTML=warnings.length?
+ warnings.map(m=>`<div class="row"><b>${esc(m.name)}</b><span class="badge warn">${alerts(m).join(" · ")}</span></div>`).join(""):empty();
 
  $("allMedicines").innerHTML=db.medicines.length?
  db.medicines.map((m,i)=>`
  <div class="row medicineItem">
- <div>
- <b>${esc(m.name)}</b>
- <small>${esc(m.dose)} · ${esc(m.time)}</small>
- <small>Expiry: ${fmt(m.expiry)} · Stock: ${esc(m.stock||"Not set")}</small>
- <small>${medicineAlerts(m).join(" · ")}</small>
- </div>
- <button class="delete" onclick="remove('medicines',${i})">Delete</button>
+ <div><b>${esc(m.name)}</b><small>${esc(m.dose)} · ${esc(m.time)}</small><small>Expiry: ${fmt(m.expiry)} · Stock: ${esc(m.stock||"Not set")}</small><small>${alerts(m).join(" · ")}</small></div>
+ <button class="danger" onclick="removeItem('medicines',${i})">Delete</button>
  </div>`).join(""):empty();
 
  $("allAppointments").innerHTML=db.appointments.length?
  db.appointments.map((a,i)=>`
- <div class="row">
- <div><b>${esc(a.doctor)}</b>
- <small>${esc(a.hospital)} · ${fmt(a.date)} ${esc(a.time)}</small>
- <small>${esc(a.department)} · ${esc(a.reason)}</small>
- </div>
- <button class="delete" onclick="remove('appointments',${i})">Delete</button>
- </div>`).join(""):empty();
+ <div class="row"><div><b>${esc(a.doctor)}</b><small>${esc(a.hospital)} · ${fmt(a.date)} · ${esc(a.time)}</small><small>${esc(a.dept)} · ${esc(a.reason)}</small></div><button class="danger" onclick="removeItem('appointments',${i})">Delete</button></div>`).join(""):empty();
 
  $("allHistory").innerHTML=db.history.length?
- db.history.slice().sort((a,b)=>b.date.localeCompare(a.date))
- .map((h,i)=>`
- <div class="row">
- <div><b>${esc(h.doctor)}</b>
- <small>${esc(h.hospital)} · ${fmt(h.date)}</small>
- <small>${esc(h.dept)} · ${esc(h.notes)}</small></div>
- <button class="delete" onclick="remove('history',${i})">Delete</button>
- </div>`).join(""):empty();
+ db.history.slice().sort((a,b)=>b.date.localeCompare(a.date)).map((h,i)=>`
+ <div class="row"><div><b>${esc(h.doctor)}</b><small>${esc(h.hospital)} · ${fmt(h.date)}</small><small>${esc(h.dept)} · ${esc(h.notes)}</small></div><button class="danger" onclick="removeItem('history',${i})">Delete</button></div>`).join(""):empty();
 
- $("allAlerts").innerHTML=warning.length?
- warning.map(m=>`
- <div class="row">
- <div><b>${esc(m.name)}</b>
- <small>${medicineAlerts(m).join(" · ")}</small></div>
- <span class="badge pending">Attention</span>
- </div>`).join(""):empty();
+ $("allAlerts").innerHTML=warnings.length?
+ warnings.map(m=>`<div class="row"><b>${esc(m.name)}</b><span class="badge warn">${alerts(m).join(" · ")}</span></div>`).join(""):empty();
 }
 
-function remove(group,i){
+function removeItem(group,i){
  if(confirm("Delete this record?")){
  db[group].splice(i,1);
  save();
  }
 }
 
+// MEDICINE FORM
+$("medicineForm").onsubmit=e=>{
+ e.preventDefault();
+ db.medicines.push({
+ name:$("mname").value,dose:$("mdose").value,
+ time:$("mtime").value,expiry:$("mexpiry").value,
+ stock:$("mstock").value,limit:$("mlimit").value
+ });
+ e.target.reset();
+ $("mlimit").value=5;
+ save();
+};
+
+// APPOINTMENT FORM
+$("appointmentForm").onsubmit=e=>{
+ e.preventDefault();
+ db.appointments.push({
+ doctor:$("doctor").value,hospital:$("hospital").value,
+ date:$("adate").value,time:$("atime").value,
+ dept:$("dept").value,reason:$("reason").value
+ });
+ e.target.reset();
+ save();
+};
+
+// HISTORY FORM
+$("historyForm").onsubmit=e=>{
+ e.preventDefault();
+ db.history.push({
+ doctor:$("hdoctor").value,hospital:$("hhospital").value,
+ date:$("hdate").value,dept:$("hdept").value,
+ notes:$("hnotes").value
+ });
+ e.target.reset();
+ save();
+};
+
+// SEARCH
+$("searchMedicine").oninput=e=>{
+ const q=e.target.value.toLowerCase();
+ document.querySelectorAll(".medicineItem").forEach(row=>{
+ row.style.display=row.textContent.toLowerCase().includes(q)?"flex":"none";
+ });
+};
+
+// NAVIGATION
 document.querySelectorAll(".nav").forEach(btn=>{
  btn.onclick=()=>{
  document.querySelectorAll(".nav").forEach(n=>n.classList.remove("active"));
@@ -492,54 +454,12 @@ document.querySelectorAll(".nav").forEach(btn=>{
  };
 });
 
-$("medicineForm").onsubmit=e=>{
- e.preventDefault();
- db.medicines.push({
- id:id(),name:$("mname").value,
- dose:$("mdose").value,time:$("mtime").value,
- expiry:$("mexpiry").value,stock:$("mstock").value,
- limit:$("mlimit").value,start:$("mstart").value,
- end:$("mend").value
- });
- e.target.reset();
- $("mlimit").value=5;
- save();
-};
-
-$("appointmentForm").onsubmit=e=>{
- e.preventDefault();
- db.appointments.push({
- id:id(),doctor:$("doctor").value,
- hospital:$("hospital").value,
- date:$("adate").value,time:$("atime").value,
- department:$("department").value,
- reason:$("reason").value
- });
- e.target.reset();
- save();
-};
-
-$("historyForm").onsubmit=e=>{
- e.preventDefault();
- db.history.push({
- id:id(),doctor:$("hdoctor").value,
- hospital:$("hhospital").value,
- date:$("hdate").value,
- dept:$("hdept").value,
- notes:$("hnotes").value
- });
- e.target.reset();
- save();
-};
-
-$("medicineSearch").oninput=e=>{
- let q=e.target.value.toLowerCase();
- document.querySelectorAll(".medicineItem").forEach(row=>{
- row.style.display=row.textContent.toLowerCase().includes(q)?"flex":"none";
- });
-};
-
-render();
+// RESTORE SESSION ON REFRESH
+if(sessionStorage.getItem(SESSION_KEY)){
+ document.body.classList.add("logged-in");
+ loadPatientData();
+ render();
+}
 </script>
 </body>
 </html>
