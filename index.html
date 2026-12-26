@@ -2,321 +2,251 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MedGuardian - Patient Care</title>
-
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MedGuardian | Smart Patient Care</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;
- font-family:Arial,sans-serif;
- background:#f1f7f7;
- color:#183638;
-}
-header{
- background:#087e78;
- color:white;
- padding:22px;
- text-align:center;
-}
-header h1{margin:0;font-size:28px}
-header p{margin:7px 0 0}
-.container{
- max-width:1100px;
- margin:25px auto;
- padding:15px;
-}
-h2{color:#087e78}
-.cards{
- display:grid;
- grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
- gap:15px;
-}
-.card{
- background:white;
- padding:20px;
- border-radius:12px;
- box-shadow:0 3px 12px #0001;
-}
-.card h3{margin-top:0}
-input,textarea{
- width:100%;
- padding:12px;
- margin:7px 0 13px;
- border:1px solid #ccdada;
- border-radius:7px;
-}
-button{
- background:#087e78;
- color:white;
- padding:11px 16px;
- border:0;
- border-radius:7px;
- cursor:pointer;
-}
-button:hover{background:#065e59}
-section{
- background:white;
- padding:20px;
- margin:18px 0;
- border-radius:12px;
- box-shadow:0 3px 12px #0001;
-}
-.item{
- padding:12px;
- margin:9px 0;
- background:#edf7f5;
- border-radius:8px;
- display:flex;
- justify-content:space-between;
- gap:10px;
- flex-wrap:wrap;
-}
-.alert{color:#c0392b;font-weight:bold}
-footer{
- text-align:center;
- padding:20px;
- color:#667;
+body{margin:0;font-family:Inter,Arial,sans-serif;background:#f4f8fb;color:#18343b}
+button,input,textarea{font:inherit}
+button{cursor:pointer;border:0}
+.app{display:flex;min-height:100vh}
+.sidebar{width:245px;background:#103c40;color:white;padding:25px 17px;flex-shrink:0}
+.logo{font-size:23px;font-weight:800;padding:5px 10px 30px}
+.logo span{color:#50dfc0}
+.menu-title{font-size:11px;color:#9ab7b5;margin:20px 10px 10px;letter-spacing:1.5px}
+.nav{display:block;width:100%;text-align:left;padding:13px 12px;border-radius:9px;background:transparent;color:#c9ddda;margin:4px 0}
+.nav.active,.nav:hover{background:#1c5958;color:white}
+.sidebar-bottom{margin-top:60px;padding:14px;background:#1b5050;border-radius:12px;font-size:12px;color:#c5e1dc}
+.main{flex:1;min-width:0;padding:25px 30px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:30px}
+.topbar h2{margin:0;font-size:23px}
+.sub{color:#82969c;font-size:13px;margin-top:5px}
+.profile{display:flex;align-items:center;gap:10px}
+.avatar{width:42px;height:42px;background:#d9f2eb;border-radius:50%;display:grid;place-items:center;color:#087b6d;font-weight:bold}
+.primary{background:#087f72;color:white;padding:11px 16px;border-radius:9px;font-weight:700}
+.secondary{background:#e6f3f0;color:#087f72;padding:10px 14px;border-radius:9px}
+.danger{background:#fff0ef;color:#bf3d39;padding:8px 11px;border-radius:8px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:23px}
+.stat,.panel{background:white;border:1px solid #e9eff0;border-radius:15px;padding:19px;box-shadow:0 4px 18px #193a3c08}
+.stat-icon{font-size:22px}
+.stat small{display:block;color:#819499;margin-top:13px}
+.stat strong{display:block;font-size:27px;margin-top:5px}
+.content-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:18px}
+.panel{margin-bottom:18px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:17px}
+.panel-head h3{font-size:16px;margin:0}
+.panel-head span{font-size:12px;color:#8a9a9e}
+.row{padding:13px 0;border-bottom:1px solid #edf1f1;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.row:last-child{border:0}
+.row strong{font-size:14px}
+.row small{display:block;color:#839599;margin-top:5px;font-size:12px}
+.badge{padding:5px 9px;border-radius:30px;font-size:11px;font-weight:bold;background:#e7f7ef;color:#168052;white-space:nowrap}
+.warning{background:#fff3df;color:#a86a0c}
+.expired{background:#ffeded;color:#c03939}
+form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{font-size:12px;color:#647d82}
+input,textarea{width:100%;margin-top:6px;padding:11px;border:1px solid #dce7e7;border-radius:8px;outline:none;background:#fbfdfd}
+input:focus,textarea:focus{border-color:#0d9c88}
+.full{grid-column:1/-1}
+.actions{display:flex;justify-content:flex-end;gap:8px;grid-column:1/-1}
+.page{display:none}
+.page.active{display:block}
+.search{max-width:240px}
+.empty{color:#94a3a5;text-align:center;padding:25px}
+.alert-box{padding:12px;background:#fff7e8;border-radius:9px;color:#93610d;font-size:12px;margin-top:12px}
+.mobile-menu{display:none}
+@media(max-width:950px){.sidebar{width:205px}.grid{grid-template-columns:repeat(2,1fr)}.content-grid{grid-template-columns:1fr}}
+@media(max-width:650px){
+ .app{display:block}.sidebar{width:100%;padding:12px;display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+ .logo{width:100%;padding:5px 8px 12px}.menu-title,.sidebar-bottom{display:none}
+ .nav{width:auto;padding:9px;font-size:12px;margin:0}
+ .main{padding:18px 12px}.topbar h2{font-size:19px}
+ .profile .profile-name{display:none}.grid{gap:9px}.stat{padding:13px}.stat strong{font-size:23px}
+ form{grid-template-columns:1fr}.full,.actions{grid-column:1}
 }
 </style>
 </head>
-
 <body>
+<div class="app">
 
-<header>
-<h1>🏥 MedGuardian</h1>
-<p>Your Personal Medicine & Patient Care System</p>
-</header>
+<aside class="sidebar">
+ <div class="logo">✚ Med<span>Guardian</span></div>
+ <div class="menu-title">MAIN MENU</div>
+ <button class="nav active" data-page="dashboard">◫ &nbsp; Dashboard</button>
+ <button class="nav" data-page="medicines">💊 &nbsp; My Medicines</button>
+ <button class="nav" data-page="appointments">📅 &nbsp; Appointments</button>
+ <button class="nav" data-page="history">🏥 &nbsp; Hospital History</button>
+ <div class="sidebar-bottom">💚<br><b>Your health matters.</b><br>Stay organised. Stay healthy.</div>
+</aside>
 
-<div class="container">
+<main class="main">
+ <div class="topbar">
+  <div><h2 id="heading">Dashboard Overview</h2>
+  <div class="sub">Welcome back! Here's your health summary.</div></div>
+  <div class="profile"><div class="avatar">P</div><div class="profile-name"><b>Patient</b><div class="sub">Personal Account</div></div></div>
+ </div>
 
-<h2>Welcome to Patient Dashboard 👋</h2>
+ <section class="page active" id="dashboard">
+  <div class="grid">
+   <div class="stat"><span class="stat-icon">💊</span><small>Total Medicines</small><strong id="totalM">0</strong></div>
+   <div class="stat"><span class="stat-icon">📅</span><small>Appointments</small><strong id="totalA">0</strong></div>
+   <div class="stat"><span class="stat-icon">⚠️</span><small>Medicine Alerts</small><strong id="totalW">0</strong></div>
+   <div class="stat"><span class="stat-icon">🏥</span><small>Hospital Visits</small><strong id="totalH">0</strong></div>
+  </div>
 
-<div class="cards">
-<div class="card">
-<h3>💊 Medicines</h3>
-<h2 id="mc">0</h2>
+  <div class="content-grid">
+   <div>
+    <div class="panel">
+     <div class="panel-head"><h3>💊 Today's Medicines</h3><button class="secondary" onclick="openPage('medicines')">View all</button></div>
+     <div id="todayList"></div>
+    </div>
+    <div class="panel">
+     <div class="panel-head"><h3>⚠️ Medicine Alerts</h3><span>Expiry & stock</span></div>
+     <div id="alertList"></div>
+    </div>
+   </div>
+   <div>
+    <div class="panel">
+     <div class="panel-head"><h3>📅 Upcoming Appointment</h3><button class="secondary" onclick="openPage('appointments')">View</button></div>
+     <div id="nextVisit"></div>
+    </div>
+    <div class="panel">
+     <div class="panel-head"><h3>🏥 Recent Visits</h3></div>
+     <div id="recentHistory"></div>
+    </div>
+    <div class="alert-box">Important: Follow your doctor's prescription. MedGuardian does not provide medical diagnosis or dosage advice.</div>
+   </div>
+  </div>
+ </section>
+
+ <section class="page" id="medicines">
+  <div class="panel">
+   <div class="panel-head"><h3>➕ Add New Medicine</h3><span>Medicine management</span></div>
+   <form id="medicineForm">
+    <label>Medicine Name<input id="mname" required placeholder="Enter medicine name"></label>
+    <label>Dose / Instructions<input id="mdose" placeholder="As prescribed"></label>
+    <label>Reminder Time<input id="mtime" type="time" required></label>
+    <label>Expiry Date<input id="mexpiry" type="date"></label>
+    <label>Available Stock<input id="mstock" type="number" min="0" placeholder="Number of tablets"></label>
+    <label>Low Stock Alert At<input id="mthreshold" type="number" min="0" value="5"></label>
+    <div class="actions"><button type="submit" class="primary">Save Medicine</button></div>
+   </form>
+  </div>
+  <div class="panel">
+   <div class="panel-head"><h3>My Medicine List</h3><input class="search" id="medicineSearch" placeholder="Search medicine..."></div>
+   <div id="allMedicines"></div>
+  </div>
+ </section>
+
+ <section class="page" id="appointments">
+  <div class="panel">
+   <div class="panel-head"><h3>➕ Book / Add Appointment</h3></div>
+   <form id="appointmentForm">
+    <label>Doctor Name<input id="adoctor" required placeholder="Dr. Name"></label>
+    <label>Hospital Name<input id="ahospital" placeholder="Hospital / Clinic"></label>
+    <label>Appointment Date<input id="adate" type="date" required></label>
+    <label>Appointment Time<input id="atime" type="time"></label>
+    <label>Department<input id="adept" placeholder="Cardiology etc."></label>
+    <label>Reason<input id="areason" placeholder="Reason for visit"></label>
+    <div class="actions"><button class="primary">Save Appointment</button></div>
+   </form>
+  </div>
+  <div class="panel"><div class="panel-head"><h3>Appointment Records</h3></div><div id="allAppointments"></div></div>
+ </section>
+
+ <section class="page" id="history">
+  <div class="panel">
+   <div class="panel-head"><h3>➕ Add Hospital Visit</h3></div>
+   <form id="historyForm">
+    <label>Doctor Name<input id="hdoctor" required></label>
+    <label>Hospital Name<input id="hhospital"></label>
+    <label>Visit Date<input id="hdate" type="date" required></label>
+    <label>Department<input id="hdept"></label>
+    <label class="full">Visit Details / Notes<textarea id="hnotes" rows="3"></textarea></label>
+    <div class="actions"><button class="primary">Save Visit</button></div>
+   </form>
+  </div>
+  <div class="panel"><div class="panel-head"><h3>Medical Visit History</h3></div><div id="allHistory"></div></div>
+ </section>
+
+ <div class="sub" style="text-align:center;padding:20px">MedGuardian © 2026 · Patient Care Management</div>
+</main>
 </div>
-<div class="card">
-<h3>📅 Appointments</h3>
-<h2 id="ac">0</h2>
-</div>
-<div class="card">
-<h3>⚠️ Alerts</h3>
-<h2 id="alc">0</h2>
-</div>
-</div>
-
-<section>
-<h2>💊 Add Medicine</h2>
-<form id="medicineForm">
-<input id="medicine" placeholder="Medicine Name" required>
-<input id="dose" placeholder="Dose / Instructions">
-<label>Reminder Time</label>
-<input id="time" type="time" required>
-<label>Expiry Date</label>
-<input id="expiry" type="date">
-<label>Medicine Stock</label>
-<input id="stock" type="number" min="0" placeholder="Remaining tablets">
-<button type="submit">Save Medicine</button>
-</form>
-<div id="medicineList"></div>
-</section>
-
-<section>
-<h2>🩺 Doctor Appointment</h2>
-<form id="appointmentForm">
-<input id="doctor" placeholder="Doctor Name" required>
-<input id="hospital" placeholder="Hospital Name">
-<label>Appointment Date</label>
-<input id="date" type="date" required>
-<input id="reason" placeholder="Reason for visit">
-<button type="submit">Save Appointment</button>
-</form>
-<div id="appointmentList"></div>
-</section>
-
-<section>
-<h2>🏥 Hospital Visit History</h2>
-<form id="historyForm">
-<input id="oldDoctor" placeholder="Doctor Name" required>
-<input id="oldHospital" placeholder="Hospital Name">
-<label>Visit Date</label>
-<input id="visitDate" type="date" required>
-<textarea id="notes" placeholder="Visit details / Notes"></textarea>
-<button type="submit">Save Visit</button>
-</form>
-<div id="historyList"></div>
-</section>
-
-<section>
-<h2>🔔 Notification Settings</h2>
-<button onclick="enableNotifications()">Enable Browser Alerts</button>
-<p id="notificationStatus">Alerts not enabled</p>
-</section>
-
-</div>
-
-<footer>
-© 2026 MedGuardian | Patient Care System
-</footer>
 
 <script>
-let medicines=JSON.parse(localStorage.getItem("mg_medicines")||"[]");
-let appointments=JSON.parse(localStorage.getItem("mg_appointments")||"[]");
-let history=JSON.parse(localStorage.getItem("mg_history")||"[]");
-
-function save(){
- localStorage.setItem("mg_medicines",JSON.stringify(medicines));
- localStorage.setItem("mg_appointments",JSON.stringify(appointments));
- localStorage.setItem("mg_history",JSON.stringify(history));
- render();
+const KEY='medguardian_pro_v1';
+let db=JSON.parse(localStorage.getItem(KEY)||'{"medicines":[],"appointments":[],"history":[]}');
+const $=id=>document.getElementById(id);
+const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>new Date().toISOString().slice(0,10);
+const fmt=d=>d?new Date(d+'T00:00:00').toLocaleDateString():'Not set';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2);
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function openPage(id){
+ document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));
+ document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.page===id));
+ $('heading').textContent=({dashboard:'Dashboard Overview',medicines:'Medicine Management',appointments:'Doctor Appointments',history:'Hospital History'})[id];
 }
-
-function safe(text){
- return String(text||"").replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",
- '"':"&quot;","'":"&#39;"
- }[c]));
+document.querySelectorAll('.nav').forEach(n=>n.onclick=()=>openPage(n.dataset.page));
+function alerts(m){
+ let a=[];
+ if(m.expiry){
+  let days=Math.ceil((new Date(m.expiry+'T00:00:00')-new Date(today()+'T00:00:00'))/86400000);
+  if(days<0)a.push(['Expired','expired']);
+  else if(days<=30)a.push(['Expiring soon','warning']);
+ }
+ if(m.stock!==''&&Number(m.stock)<=Number(m.threshold||0))a.push(['Low stock','warning']);
+ return a;
 }
-
+function empty(){return '<div class="empty">No records available yet.</div>'}
 function render(){
- document.getElementById("mc").innerText=medicines.length;
- document.getElementById("ac").innerText=appointments.length;
+ $('totalM').textContent=db.medicines.length;
+ $('totalA').textContent=db.appointments.length;
+ $('totalH').textContent=db.history.length;
+ let warnings=db.medicines.filter(m=>alerts(m).length);
+ $('totalW').textContent=warnings.length;
 
- let alerts=medicines.filter(m=>
- (m.expiry && new Date(m.expiry+"T00:00:00")<new Date(new Date().toDateString())) ||
- m.stock!=="" && Number(m.stock)<=5
- );
+ $('todayList').innerHTML=db.medicines.length?db.medicines.slice().sort((a,b)=>a.time.localeCompare(b.time)).map(m=>`
+ <div class="row"><div><strong>${esc(m.name)}</strong><small>${esc(m.dose)} · ${esc(m.time)}</small></div><span class="badge">${esc(m.time)}</span></div>`).join(''):empty();
 
- document.getElementById("alc").innerText=alerts.length;
+ $('alertList').innerHTML=warnings.length?warnings.map(m=>`
+ <div class="row"><div><strong>${esc(m.name)}</strong><small>${alerts(m).map(a=>a[0]).join(' · ')}</small></div>${alerts(m).map(a=>`<span class="badge ${a[1]}">${a[0]}</span>`).join('')}</div>`).join(''):empty();
 
- document.getElementById("medicineList").innerHTML=
- medicines.map((m,i)=>`
- <div class="item">
- <div>
- <b>${safe(m.name)}</b><br>
- ${safe(m.dose)}<br>
- Reminder: ${safe(m.time)}<br>
- Expiry: ${safe(m.expiry||"Not set")}<br>
- Stock: ${safe(m.stock||"Not set")}
- ${m.expiry && new Date(m.expiry+"T00:00:00")<new Date(new Date().toDateString())?'<p class="alert">EXPIRED MEDICINE</p>':''}
- ${m.stock!=="" && Number(m.stock)<=5?'<p class="alert">LOW STOCK ALERT</p>':''}
- </div>
- <button onclick="removeMedicine(${i})">Delete</button>
- </div>`).join("");
+ let next=db.appointments.filter(a=>a.date>=today()).sort((a,b)=>a.date.localeCompare(b.date))[0];
+ $('nextVisit').innerHTML=next?`<h3>${esc(next.doctor)}</h3><p class="sub">${esc(next.hospital)}<br>${fmt(next.date)} ${esc(next.time)}</p><span class="badge">Upcoming</span>`:empty();
 
- document.getElementById("appointmentList").innerHTML=
- appointments.map((a,i)=>`
- <div class="item">
- <div>
- <b>${safe(a.doctor)}</b><br>
- ${safe(a.hospital)}<br>
- Date: ${safe(a.date)}<br>
- ${safe(a.reason)}
- </div>
- <button onclick="removeAppointment(${i})">Delete</button>
- </div>`).join("");
+ $('recentHistory').innerHTML=db.history.length?db.history.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3).map(h=>`<div class="row"><div><strong>${esc(h.doctor)}</strong><small>${esc(h.hospital)} · ${fmt(h.date)}</small></div></div>`).join(''):empty();
 
- document.getElementById("historyList").innerHTML=
- history.map((h,i)=>`
- <div class="item">
- <div>
- <b>${safe(h.oldDoctor)}</b><br>
- ${safe(h.oldHospital)}<br>
- Visit: ${safe(h.visitDate)}<br>
- ${safe(h.notes)}
- </div>
- <button onclick="removeHistory(${i})">Delete</button>
- </div>`).join("");
+ $('allMedicines').innerHTML=db.medicines.length?db.medicines.map((m,i)=>`
+ <div class="row medicine-row"><div><strong>${esc(m.name)}</strong><small>${esc(m.dose)} · ${esc(m.time)} · Expiry: ${fmt(m.expiry)} · Stock: ${esc(m.stock||'Not set')}</small>${alerts(m).map(a=>`<span class="badge ${a[1]}">${a[0]}</span>`).join(' ')}</div><button class="danger" onclick="remove('medicines',${i})">Delete</button></div>`).join(''):empty();
+
+ $('allAppointments').innerHTML=db.appointments.length?db.appointments.map((a,i)=>`
+ <div class="row"><div><strong>${esc(a.doctor)}</strong><small>${esc(a.hospital)} · ${fmt(a.date)} ${esc(a.time)} · ${esc(a.dept)}<br>${esc(a.reason)}</small></div><button class="danger" onclick="remove('appointments',${i})">Delete</button></div>`).join(''):empty();
+
+ $('allHistory').innerHTML=db.history.length?db.history.slice().sort((a,b)=>b.date.localeCompare(a.date)).map((h,i)=>`
+ <div class="row"><div><strong>${esc(h.doctor)} · ${fmt(h.date)}</strong><small>${esc(h.hospital)} · ${esc(h.dept)}<br>${esc(h.notes)}</small></div><button class="danger" onclick="remove('history',${i})">Delete</button></div>`).join(''):empty();
 }
-
-document.getElementById("medicineForm").onsubmit=function(e){
+function remove(group,i){if(confirm('Delete this record?')){db[group].splice(i,1);save()}}
+$('medicineForm').onsubmit=e=>{
  e.preventDefault();
- medicines.push({
- name:medicine.value,
- dose:dose.value,
- time:time.value,
- expiry:expiry.value,
- stock:stock.value
- });
- this.reset();
- save();
+ db.medicines.push({id:uid(),name:$('mname').value,dose:$('mdose').value,time:$('mtime').value,expiry:$('mexpiry').value,stock:$('mstock').value,threshold:$('mthreshold').value});
+ e.target.reset();save();
 };
-
-document.getElementById("appointmentForm").onsubmit=function(e){
+$('appointmentForm').onsubmit=e=>{
  e.preventDefault();
- appointments.push({
- doctor:doctor.value,
- hospital:hospital.value,
- date:date.value,
- reason:reason.value
- });
- this.reset();
- save();
+ db.appointments.push({id:uid(),doctor:$('adoctor').value,hospital:$('ahospital').value,date:$('adate').value,time:$('atime').value,dept:$('adept').value,reason:$('areason').value});
+ e.target.reset();save();
 };
-
-document.getElementById("historyForm").onsubmit=function(e){
+$('historyForm').onsubmit=e=>{
  e.preventDefault();
- history.push({
- oldDoctor:oldDoctor.value,
- oldHospital:oldHospital.value,
- visitDate:visitDate.value,
- notes:notes.value
- });
- this.reset();
- save();
+ db.history.push({id:uid(),doctor:$('hdoctor').value,hospital:$('hhospital').value,date:$('hdate').value,dept:$('hdept').value,notes:$('hnotes').value});
+ e.target.reset();save();
 };
-
-function removeMedicine(i){
- if(confirm("Delete medicine?")){
- medicines.splice(i,1);save();
- }
-}
-function removeAppointment(i){
- if(confirm("Delete appointment?")){
- appointments.splice(i,1);save();
- }
-}
-function removeHistory(i){
- if(confirm("Delete visit?")){
- history.splice(i,1);save();
- }
-}
-
-async function enableNotifications(){
- if(!("Notification" in window)){
- alert("Notifications not supported");
- return;
- }
- let p=await Notification.requestPermission();
- document.getElementById("notificationStatus").innerText=
- p==="granted"?"Notifications enabled":"Permission not granted";
-}
-
-// Check scheduled medicine reminders every minute
-function checkReminders(){
- if(!("Notification" in window) ||
- Notification.permission!=="granted")return;
-
- let now=new Date();
- let current=now.toTimeString().slice(0,5);
- let today=now.toISOString().slice(0,10);
-
- medicines.forEach((m,i)=>{
- let key="mg_reminder_"+today+"_"+current+"_"+i;
- if(m.time===current && !localStorage.getItem(key)){
- new Notification("MedGuardian Medicine Reminder",{
- body:"Reminder for "+m.name+" - Follow your prescription."
- });
- localStorage.setItem(key,"1");
- }
- });
-}
-
+$('medicineSearch').oninput=e=>{
+ let q=e.target.value.toLowerCase();
+ document.querySelectorAll('.medicine-row').forEach(row=>row.style.display=row.textContent.toLowerCase().includes(q)?'flex':'none');
+};
 render();
-setInterval(checkReminders,30000);
 </script>
-
 </body>
 </html>
